@@ -64,20 +64,20 @@ if "upload_version_main_upload_container" not in st.session_state:
 current_year = datetime.now().year
 
 # Κρύβω την πάνω μπάρα του streamlit (toolbox)
-st.markdown("""
-    <style>
-        
-        .block-container, [data-testid="stMainBlockContainer"] {
-            padding-top: 0 !important;
-            padding-bottom: 0 !important;
-            
-        }
-        [data-testid="stHeader"] {
-            display: none !important;
-        }
-        
-    </style>
-""", unsafe_allow_html=True)
+#st.markdown("""
+#    <style>
+#        
+#        .block-container, [data-testid="stMainBlockContainer"] {
+#            padding-top: 0 !important;
+#            padding-bottom: 0 !important;
+#            
+#        }
+#        [data-testid="stHeader"] {
+#            display: none !important;
+#        }
+#        
+#    </style>
+#""", unsafe_allow_html=True)
 
 
 # Αφαιρώ τα anchors από τους τίτλους και αφαρώ το default κενό
@@ -106,14 +106,14 @@ st.markdown("""
 # Τροποποίηση των τίτλων
 st.markdown("""
     <style>
-        
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
         h1 {
-            font-family: 'Arial' !important;
+            font-family: Plus Jakarta Sans, sans-serif !important;
             font-weight: lighter !important;
         }
 
         h3 {
-            font-family: 'Arial' !important;
+            font-family: Plus Jakarta Sans, sans-serif !important;
             letter-spacing: 0.01rem !important;
             font-weight: lighter !important;
             
@@ -409,6 +409,7 @@ with st.sidebar:
                 
                 .sidebar-nav-title {
                     font-size: 11px;
+                    font-family: Plus Jakarta Sans, sans-serif;
                     font-weight: 700;
                     letter-spacing: 0.1em;
                     text-transform: uppercase;
@@ -440,7 +441,7 @@ with st.sidebar:
                 <rect x="17.75" y="15.5" width="4.5" height="14.5" rx="1.5" fill="url(#barGrad)" opacity="0.8" />
                 <rect x="25" y="10" width="4.5" height="20" rx="1.5" fill="url(#barGrad)" />
             </svg>
-            <span style="color: #FFFFFF; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 16px;">Analytics App</span>
+            <span style="color: #FFFFFF; font-family: Plus Jakarta Sans, sans-serif; font-weight: 700; font-size: 16px;">Analytics App</span>
         </div>
         <hr>
         <style>
@@ -469,7 +470,7 @@ with st.sidebar:
                 height: 20px;
             }
             
-        <style>
+        </style>
 
     """,unsafe_allow_html=True)
 

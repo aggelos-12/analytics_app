@@ -4,7 +4,7 @@ import database
 import webview
 
 streamlit_procces = subprocess.Popen(
-    ["streamlit", "run", "streamlit_app.py", "--server.headless=true", "--server.port=8501"]
+    ["streamlit", "run", "login_signup.py", "--server.headless=true", "--server.port=8501"]
     )
 
 time.sleep(4)
