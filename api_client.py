@@ -1,5 +1,7 @@
 import requests
 import streamlit as st
+import token_storage
+
 
 def api_call(method ,url, **kwargs):
     try:
@@ -12,4 +14,16 @@ def api_call(method ,url, **kwargs):
         st.error(icon=":material/error:", body="There was an error. Please try logging in later.")
 
     return None
-        
+
+# Χρησιμοποιείτε για να ελέγξει ένα stored token στον υπολογιστή του χρήστη
+def validate_token(token: str):
+    try:
+        return requests.get("http://127.0.0.1:8000/users/me", headers={"Authorization": f"Bearer {token}"}, timeout=10), None
+    except requests.exceptions.Timeout as e:
+        return None, e
+    except requests.exceptions.ConnectionError as e:
+        return None, e
+    except requests.exceptions.RequestException as e:
+        return None,e
+
+    

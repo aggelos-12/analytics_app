@@ -1,10 +1,74 @@
 import streamlit as st
 import requests
+import time
 import re
-from api_client import api_call
+from api_client import api_call, validate_token
+import token_storage
+from pathlib import Path
 
 
-# Κάνω hide to eye icon toy edgr browser
+
+
+# Κρύβω την πάνω μπάρα του streamlit (toolbox)
+#st.markdown("""
+#    <style>
+#        
+#        .block-container, [data-testid="stMainBlockContainer"] {
+#            padding-top: 0 !important;
+#            padding-bottom: 0 !important;
+#            
+#        }
+#        [data-testid="stHeader"] {
+#            display: none !important;
+#        }
+#        
+#    </style>
+#""", unsafe_allow_html=True)
+
+# login/signup button animations και font edit
+st.markdown("""
+    <style>
+        [data-testid="stMain"] button[kind="secondary"], [data-testid="stMain"] button[kind="secondaryFormSubmit"]{
+        border-radius: 15px !important;
+        transition:
+                border 0.5s ease,
+                box-shadow 0.5s ease,
+                background-color 0.5s ease; 
+        }
+        [data-testid="stMain"] button[kind="secondary"]:hover, [data-testid="stMain"] button[kind="secondaryFormSubmit"]:hover {
+            border: 1.5px solid #366CA9 !important;
+            box-shadow: 0 0 30px #14202E;
+            background-color: transparent !important;
+        }
+
+        [data-testid="stTextInput"] p{
+            font-size: 0.88rem !important;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            
+        }
+
+    </style>
+""",unsafe_allow_html=True)
+
+# Grid layout
+st.markdown("""
+    <style>
+    
+        [data-testid="stMain"] {
+            
+            background-size: 100% 100%, 100px 100px, 100px 100px;
+            background-image: 
+                radial-gradient(ellipse at center, #020203 15%, transparent 95%),
+                linear-gradient(to right, rgba(38, 71, 110, 0.5) 1px, transparent 3px),
+                linear-gradient(to top, rgba(38, 71, 110, 0.5) 1px, transparent 3px);
+            background-position: center, 0 0, 0 0;
+            background-repeat: no-repeat, repeat, repeat;
+        }
+    </style>
+""",unsafe_allow_html=True)
+
+
+# Κάνω hide to eye icon toy edge browser
 st.markdown(
     """
     <style>
@@ -31,25 +95,53 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# login/signups diagnostics μηνύματα
 st.markdown("""
     <style>
-        /* error μήνυμα εξατομίκευση*/
+        /* error μήνυμα εξατομίκευση */
         div[data-testid="stAlertContainer"]:has(div[data-testid="stAlertContentError"]) {
-            border: 1.5px solid  #F36C63 !important;
+            border: 1.5px solid  #30333D !important;
+            background-color: #181C24 !important;
+            
+        }
+        /* εξατομίκευση fonts */
+        [data-testid="stAlert"] p {
+            color: white !important;
+            font-size: 14px;
+            font-weight: 400;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        /* success μήνυμα εξατομίκευση*/
+        /* success μήνυμα εξατομίκευση */
         div[data-testid="stAlertContainer"]:has(div[data-testid="stAlertContentSuccess"]) {
             font-color: #2DA666 !important;
-            border: 1.5px solid  #2DA666 !important;
+            border: 1.5px solid  #30333D !important;
+            background-color: #181C24 !important;
+        }
+
+        /* info μήνυμα εξατομίκευση */
+        div[data-testid="stAlertContainer"]:has(div[data-testid="stAlertContentInfo"]) {
+            font-color: #2DA666 !important;
+            border: 1.5px solid  #30333D !important;
+            background-color: #181C24 !important;
         }
     </style>
     """, unsafe_allow_html=True)
 
-        
+# main login/signup container       
+st.markdown("""
+    
+    <style>
+        /* κάνων το container μη transparent έτσι ώστε να μην περνάνε από πάνω του τα grids */
+        .st-key-login-signup-container { 
+            background-color: rgba(14, 17, 23, 1);
+        }
+    </style>
+""", unsafe_allow_html=True)
+
     
 
-with st.container(border=True):
+with st.container(border=True, key="login-signup-container", width=550):
     # Logo
     with st.container(border=False):
         st.markdown("""
@@ -93,8 +185,6 @@ with st.container(border=True):
                         height: 100%;
                         width: 20%;
                         border-radius: 22px;
-                        
-                    
                     }
         
                     .logo-icon {
@@ -127,6 +217,7 @@ with st.container(border=True):
     
     tab1, tab2 = st.tabs(["Login", "Sign up"])
 
+    # Animation για το login tab οταν γίνεται refreshed η σελίδα
     st.markdown("""
         <style>
             [data-testid="stTabs"]{ 
@@ -175,11 +266,12 @@ with st.container(border=True):
         has_special_char = any(not char.isalnum() for char in pw1)
 
         
-        st.markdown(f"* :{"green" if has_length else "grey"}[At least 8 characters]")
-        st.markdown(f"* :{"green" if has_upper else "grey"}[At least one uppercase letter]")
-        st.markdown(f"* :{"green" if has_lower else "grey"}[At least one lowercase letter]")
-        st.markdown(f"* :{"green" if has_number else "grey"}[At least one number]")
-        st.markdown(f"* :{"green" if has_special_char else "grey"}[At least one special character]")
+        st.markdown(f"""
+        - :{"green" if has_length else "grey"}[At least 8 characters]
+        - :{"green" if has_upper else "grey"}[At least one uppercase letter]
+        - :{"green" if has_lower else "grey"}[At least one lowercase letter]
+        - :{"green" if has_number else "grey"}[At least one number]
+        - :{"green" if has_special_char else "grey"}[At least one special character]""")
 
 
         password_rules = [has_length, has_upper, has_lower, has_number, has_special_char]
@@ -187,12 +279,12 @@ with st.container(border=True):
 
         pw2 = st.text_input("Confirm Password",type="password", max_chars=75)
         
-        sign_up_button = st.button("Sign up", width="stretch")
+        sign_up_button = st.button("Sign up", width="stretch", type="secondary")
         if sign_up_button:
             # Username checks
             if not username.strip():
                 #display_message("error", "#3E2428", "Please enter a username to continue.", ":material/error:")
-                st.error(icon=":material/error:", body="Please enter a username to continue.")
+                st.error(icon=":material/lock:", body="Please enter a username to continue.")
                 st.stop()
                 
             elif len(username) < 4:
@@ -208,13 +300,13 @@ with st.container(border=True):
                 st.stop()
 
             elif not re.fullmatch(r"[a-z0-9]{4,25}", username):
-                st.error(icon=":material/error:", body="Please use only English letters (a–z)")
+                st.error(icon=":material/lock:", body="Please use only English letters (a–z)")
                 st.stop()
                 
             
             # Email check
             if email.strip() == "":
-                st.error(icon=":material/error:", body="Please enter an email to continue.")
+                st.error(icon=":material/lock:", body="Please enter an email to continue.")
                 st.stop()
                 
             
@@ -226,9 +318,9 @@ with st.container(border=True):
 
                     if r == None:
                         st.stop()
-                    
                     if r.status_code == 200:
                         st.success(icon=":material/check_circle:", body="Account created! Switch to the Login tab to sign in.")
+                        
                     elif r.status_code == 400:
                         st.info(icon=":material/info:", body="Username/Email already registered.")
                         st.stop()
@@ -239,7 +331,7 @@ with st.container(border=True):
                     st.info(icon=":material/info:", body="Passwords do not match. Please try again.")
                     st.stop()
             else: 
-                st.error(icon=":material/error:", body="Please make sure your password meets all requirements.")
+                st.error(icon=":material/lock:", body="Please make sure your password meets all requirements.")
                 st.stop()
 
         
@@ -251,7 +343,7 @@ with st.container(border=True):
         with st.form("Login", border=False, enter_to_submit=False):
             user = st.text_input("Username/Email")
             pw = st.text_input("Password",type="password")
-            submit = st.form_submit_button("Login", width="stretch")
+            submit = st.form_submit_button("Login", width="stretch", type="secondary")
             if submit:
                 if user.strip() == "" or pw.strip() == "":
                     st.info(icon=":material/info:", body="Please fill in your username and password.")
@@ -259,23 +351,37 @@ with st.container(border=True):
                     d = {"username": user, "password": pw}
                     
                     r = api_call("POST","http://127.0.0.1:8000/token", data=d)
+                    
                     if r == None:
                         st.stop()
 
                     if r.status_code == 200:
                         
-                        access_token = r.json().get("access_token")    
+                        access_token = r.json().get("access_token")
+                        jwt_json = r.json()  
                         r = api_call("GET", "http://127.0.0.1:8000/users/me", headers={"Authorization": f"Bearer {access_token}"})
                         
                         if r == None:
                             st.stop()
                         if r.status_code == 200:
+                            # Αποθήκευσε το token τοπικά
+                            token_storage.save_token(jwt_json)
                             st.success(icon=":material/check_circle:", body="Successfully logged in.")
+                            time.sleep(2)
+                            st.session_state.authenticated = True
+                            st.rerun()
+                            
+                            
                         else:
                         
                             st.write(r.text)
                     else:
-                        st.error(icon=":material/error:", body=r.json().get("detail"))
+                        try:
+                            error_msg = r.json().get("detail")
+                        except ValueError:
+                            error_msg = r.text or f"Login failed"
+                        st.error(icon=":material/lock:", body=error_msg)
+                       
 
         
             
