@@ -160,7 +160,7 @@ st.markdown("""
 
     
 
-with st.container(border=True, key="login-signup-container", width=550):
+with st.container(border=True, key="login-signup-container", width=500):
     # Logo
     with st.container(border=False):
         st.markdown("""

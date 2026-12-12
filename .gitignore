@@ -9,3 +9,7 @@ TEST2.PY
 text.html
 auth.db
 .venv
+.env
+.env.*
+!.env.example
+.vscode/
