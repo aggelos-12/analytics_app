@@ -7,38 +7,48 @@ import token_storage
 from pathlib import Path
 
 
+# Liquid glass εξατομίκευση για τα text inputs
+st.markdown("""
+    <style>
+        div[data-testid="stTextInputRootElement"] {
+            background-color: rgba(15, 18, 25, 0.6) !important;
+            border: none !important;
+            border-radius: 12px !important;
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+                inset 1px 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 0 5px rgba(255, 255, 255, 0.2),
+                0 4px 16px rgba(0, 0, 0, 0.3) !important;
+        }
+    </style>
+""",unsafe_allow_html=True)
 
-
-# Κρύβω την πάνω μπάρα του streamlit (toolbox)
-#st.markdown("""
-#    <style>
-#        
-#        .block-container, [data-testid="stMainBlockContainer"] {
-#            padding-top: 0 !important;
-#            padding-bottom: 0 !important;
-#            
-#        }
-#        [data-testid="stHeader"] {
-#            display: none !important;
-#        }
-#        
-#    </style>
-#""", unsafe_allow_html=True)
-
-# login/signup button animations και font edit
+# Login/signup button animations και font edit
 st.markdown("""
     <style>
         [data-testid="stMain"] button[kind="secondary"], [data-testid="stMain"] button[kind="secondaryFormSubmit"]{
-        border-radius: 15px !important;
-        transition:
-                border 0.5s ease,
-                box-shadow 0.5s ease,
-                background-color 0.5s ease; 
+            background-color: rgba(15, 18, 25, 0.6) !important;
+            border: none !important;
+            border-radius: 12px !important;
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+                inset 1px 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 0 5px rgba(255, 255, 255, 0.2),
+                0 4px 16px rgba(0, 0, 0, 0.3) !important;
+       
         }
         [data-testid="stMain"] button[kind="secondary"]:hover, [data-testid="stMain"] button[kind="secondaryFormSubmit"]:hover {
-            border: 1.5px solid #366CA9 !important;
+            
             box-shadow: 0 0 30px #14202E;
             background-color: transparent !important;
+        }
+
+        [data-testid="stMain"] button[kind="secondary"]:active, [data-testid="stMain"] button[kind="secondaryFormSubmit"]:active {
+            transform: translateY(1.8px);
+            background-color: red !important;
+            box-shadow: 0 0 30px #14202E;
+            background-color: transparent !important;
+            
         }
 
         [data-testid="stTextInput"] p{
@@ -46,6 +56,8 @@ st.markdown("""
             font-family: 'Plus Jakarta Sans', sans-serif;
             
         }
+
+        
 
     </style>
 """,unsafe_allow_html=True)
@@ -58,10 +70,10 @@ st.markdown("""
             
             background-size: 100% 100%, 100px 100px, 100px 100px;
             background-image: 
-                radial-gradient(ellipse at center, #020203 15%, transparent 95%),
+                radial-gradient(ellipse at center, #020203 15%, transparent 85%),
                 linear-gradient(to right, rgba(38, 71, 110, 0.5) 1px, transparent 3px),
                 linear-gradient(to top, rgba(38, 71, 110, 0.5) 1px, transparent 3px);
-            background-position: center, 0 0, 0 0;
+            background-position: left right, 0 0, 0 0;
             background-repeat: no-repeat, repeat, repeat;
         }
     </style>
@@ -128,13 +140,20 @@ st.markdown("""
     </style>
     """, unsafe_allow_html=True)
 
-# main login/signup container       
+# liquid glass εξατομίκευση για τo βασικό container      
 st.markdown("""
     
     <style>
-        /* κάνων το container μη transparent έτσι ώστε να μην περνάνε από πάνω του τα grids */
+        
         .st-key-login-signup-container { 
-            background-color: rgba(14, 17, 23, 1);
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            background: rgba(255, 255, 255, 0.025) !important;
+            backdrop-filter: blur(3px) url(#lg-filter) blur(6px) saturate(1.5) brightness(1.1);
+            -webkit-backdrop-filter: blur(24px) saturate(1.8) brightness(1.15) contrast(1.05);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.12),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.04),
+                0 4px 12px rgba(0, 0, 0, 0.2);
         }
     </style>
 """, unsafe_allow_html=True)
@@ -221,7 +240,7 @@ with st.container(border=True, key="login-signup-container", width=550):
     st.markdown("""
         <style>
             [data-testid="stTabs"]{ 
-                animation: slidein 0.6s ease-out; 
+                animation: slidein 0.8s ease-out; 
             }
             @Keyframes slidein { 
                 from {
@@ -278,7 +297,7 @@ with st.container(border=True, key="login-signup-container", width=550):
 
 
         pw2 = st.text_input("Confirm Password",type="password", max_chars=75)
-        
+        st.markdown("")
         sign_up_button = st.button("Sign up", width="stretch", type="secondary")
         if sign_up_button:
             # Username checks
@@ -343,6 +362,7 @@ with st.container(border=True, key="login-signup-container", width=550):
         with st.form("Login", border=False, enter_to_submit=False):
             user = st.text_input("Username/Email")
             pw = st.text_input("Password",type="password")
+            st.markdown("")
             submit = st.form_submit_button("Login", width="stretch", type="secondary")
             if submit:
                 if user.strip() == "" or pw.strip() == "":

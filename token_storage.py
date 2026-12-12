@@ -16,7 +16,6 @@ def save_token(token: dict):
     elif (token.get("token_type") != "bearer"):
         raise ValueError("Error")
     else:
-        
         keyring.set_password("analytics_app", "access_token", token.get("access_token"))
    
 # Φορτώνει το stored JWT token από το PC του χρήστη

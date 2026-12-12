@@ -923,20 +923,4 @@ def delete_all_losses_entry():
 
 
 if __name__ == "__main__":
-    
-    
-    
-    #print(get_losses())
-    #data = merge_costs_and_losses()
-    #data = pd.DataFrame(data)
-    df = pd.DataFrame(get_investments_for_line_chart())
-    print(df)
-    #print(data)
-    #df = pd.DataFrame(get_10_recent_transactions())
-    #print(get_total_costs_year(2026))
-    #delete_all_earnings_entry()
-    #delete_all_investments_entry()
-    #print(get_gross_profit_except_current_year(2026))
-    #delete_cost_entry(5)
-    #print(get_investments_currencies())
-
+    pass

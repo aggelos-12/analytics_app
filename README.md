@@ -30,6 +30,8 @@ A modern, high-fidelity personal finance and portfolio tracking dashboard built 
 
 ## Key Features
 
+* **Login/Signup**: JWT-based user authentication powered by FastAPI, featuring secure password hashing, PostgreSQL integration, real-time input validation, and automated token verification.
+
 * **Executive KPI Tracking:** Real-time metrics for Gross Profit, Net Profit, Total Costs, and Losses with automated year-over-year (YoY) percentage delta calculations.
 
 * **Unified Transaction Feed:** An aggregated, chronological transaction history unifying Earnings, Costs, and Losses with conditional outflow/inflow indicator styling.
@@ -56,13 +58,15 @@ A modern, high-fidelity personal finance and portfolio tracking dashboard built 
 
 ## Architecture & Tech Stack
 
-* **Frontend & App Framework:** [Streamlit](https://streamlit.io/) with targeted Emotion CSS/HTML injection via `st.markdown`.
+* **Frontend & App Framework:** [Streamlit](https://streamlit.io/) with targeted CSS/HTML injection via `st.markdown`.
 
 * **Data Visualization:** [Plotly](https://plotly.com/python/) (Pie/Donut charts, Area curves, Bar charts).
 
 * **Data Processing:** [Pandas](https://pandas.pydata.org/) for vectorized transformations, date sorting, and data reshaping.
 
 * **Database Backend:** [SQLite](https://sqlite.org/) with raw SQL queries.
+
+* **User authentication:** [FastAPI](https://fastapi.tiangolo.com/) with JWT-based authentication.
 
 * **Caching Architecture:** Event-driven invalidation using `@st.cache_data` on query layers, instantly invalidated upon create/delete mutations to minimize database I/O while guaranteeing up-to-date UI rendering.
 

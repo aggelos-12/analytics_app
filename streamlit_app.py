@@ -63,21 +63,6 @@ if "upload_version_main_upload_container" not in st.session_state:
 # Τώρινος χρόνος
 current_year = datetime.now().year
 
-# Κρύβω την πάνω μπάρα του streamlit (toolbox)
-#st.markdown("""
-#    <style>
-#        
-#        .block-container, [data-testid="stMainBlockContainer"] {
-#            padding-top: 0 !important;
-#            padding-bottom: 0 !important;
-#            
-#        }
-#        [data-testid="stHeader"] {
-#            display: none !important;
-#        }
-#        
-#    </style>
-#""", unsafe_allow_html=True)
 
 
 # Αφαιρώ τα anchors από τους τίτλους και αφαρώ το default κενό
