@@ -6,7 +6,6 @@ from api_client import api_call, validate_token
 import token_storage
 from pathlib import Path
 
-
 # Liquid glass εξατομίκευση για τα text inputs
 st.markdown("""
     <style>
@@ -333,11 +332,14 @@ with st.container(border=True, key="login-signup-container", width=500):
             if all(password_rules):
                 # Passwords match
                 if pw2 == pw1:
-                    r = api_call("POST", "http://127.0.0.1:8000/register", json={"username": username, "email": email, "password": pw2})
+                    r = api_call("POST", "https://fast-api-auth-fluw.onrender.com/register", json={"username": username, "email": email, "password": pw2})
 
                     if r == None:
                         st.stop()
                     if r.status_code == 200:
+                        # Αποθηκεύω το username και το email  το χρήστη
+                        st.session_state.username = username
+                        st.session_state.email = email
                         st.success(icon=":material/check_circle:", body="Account created! Switch to the Login tab to sign in.")
                         
                     elif r.status_code == 400:
@@ -359,6 +361,7 @@ with st.container(border=True, key="login-signup-container", width=500):
 
     # ===============     LOGIN     ===============
     with tab1:
+        
         with st.form("Login", border=False, enter_to_submit=False):
             user = st.text_input("Username/Email")
             pw = st.text_input("Password",type="password")
@@ -370,7 +373,7 @@ with st.container(border=True, key="login-signup-container", width=500):
                 else:
                     d = {"username": user, "password": pw}
                     
-                    r = api_call("POST","http://127.0.0.1:8000/token", data=d)
+                    r = api_call("POST","https://fast-api-auth-fluw.onrender.com/token", data=d)
                     
                     if r == None:
                         st.stop()
@@ -379,13 +382,17 @@ with st.container(border=True, key="login-signup-container", width=500):
                         
                         access_token = r.json().get("access_token")
                         jwt_json = r.json()  
-                        r = api_call("GET", "http://127.0.0.1:8000/users/me", headers={"Authorization": f"Bearer {access_token}"})
+                        r = api_call("GET", "https://fast-api-auth-fluw.onrender.com/users/me", headers={"Authorization": f"Bearer {access_token}"})
                         
                         if r == None:
                             st.stop()
                         if r.status_code == 200:
                             # Αποθήκευσε το token τοπικά
                             token_storage.save_token(jwt_json)
+                            # Αποθηκεύω το username και το email  το χρήστη
+                            st.session_state.username = (r.json().get("username", ""))
+                            st.session_state.email = (r.json().get("email", ""))
+
                             st.success(icon=":material/check_circle:", body="Successfully logged in.")
                             time.sleep(2)
                             st.session_state.authenticated = True

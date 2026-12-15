@@ -7,9 +7,11 @@ Thumbs.db
 *.pyc
 TEST2.PY
 text.html
+.streamlit/secrets.toml
 auth.db
 .venv
 .env
 .env.*
 !.env.example
 .vscode/
+alembic.ini

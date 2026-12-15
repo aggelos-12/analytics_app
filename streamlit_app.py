@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 from datetime import timedelta
 import loader
 import os
-
+from token_storage import delete_token
 
 if not os.path.exists("database.db"):
     database.initialize_database()
@@ -124,6 +124,7 @@ st.markdown(
                 border: 2px solid #434A54 !important;
                 transition: all 1s;
                 height: 1rem;
+                white-space: pre;
             }
 
            
@@ -246,7 +247,8 @@ st.markdown("""
 
         /* μέγεθος του upload icon */
         div.stDownloadButton button[kind="secondary"] *{ 
-            font-size: 20px;        
+            font-size: 20px;
+                    
         }
         
        
@@ -282,7 +284,7 @@ st.markdown("""
     <style>
         /* εμφάνιση κουμπιών */
         div.stDownloadButton button[kind="primary"] {
-            background: #151E2A !important;
+            background: #0E1117 !important;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -310,6 +312,7 @@ st.markdown("""
     </style>
 """,unsafe_allow_html=True)
 
+
 # ================================================================
 
 
@@ -330,16 +333,15 @@ with st.sidebar:
     <style>
         /* 1. Lock the sidebar width so dragging cannot resize it */
         [data-testid="stSidebar"] {
-            min-width: 220px !important;
-            max-width: 220px !important;
-            width: 220px !important;
+            min-width: 250px !important;
+            max-width: 250px !important;
+            width: 250px !important;
         }
 
 
     </style>
     """,
-    unsafe_allow_html=True,
-)
+    unsafe_allow_html=True,)
     
     
     st.markdown(
@@ -354,6 +356,8 @@ with st.sidebar:
                 [data-testid="stSidebarCollapseButton"] {
                     display: none;
                 }
+                
+                
 
                 /* εξατομίκευση buttons */
                 [data-testid="stSidebar"] div.stButton > button {
@@ -364,6 +368,7 @@ with st.sidebar:
                     padding: 8px 12px !important;
                     font-weight: 500 !important;
                     font-size: 14px !important;
+                    white-space: pre;
                 
                 }
 
@@ -401,6 +406,7 @@ with st.sidebar:
                     color: #4B5563;
                     padding: 16px 10px 4px 10px;
                     margin: 0;
+                    white-space: pre;
                 }
             </style>
     """,unsafe_allow_html=True,)
@@ -583,7 +589,180 @@ with st.sidebar:
         </style>
     """, unsafe_allow_html=True)
 
+   
 
+    # Εξατομίκευση του logout button 
+    st.markdown("""
+        <style>
+            .st-key-logout-button  { 
+                border: 1.8px solid #34373C !important;
+                border-radius: 10px !important;
+                width:100%;
+               
+            
+            }
+            .st-key-logout-button div > button > div {
+                padding-left: 55px;
+                color: white !important;
+            }
+            .st-key-logout-button:hover { 
+                box-shadow: none !important;
+            }
+            .st-key-logout-button:active { 
+                transform: translateY(1.8px);
+            }
+        </style>
+    """,unsafe_allow_html=True)
+
+    # Εξατομίευση του user container 
+    st.markdown("""
+        <style>
+            .st-key-footer-tab  { 
+                position:absolute;
+                bottom:15px;
+                max-width: 90%;
+                
+            }
+            /* Αλλάζω δναμικά την θέση του container ανάλογα με το ύψος της οθόνης
+                το position: absolute περνάει πάνω από τα υπόλοιπα elements του sidebar.
+                Οπότε με το media rule του αλλάζω τιμή ανάλογα με το ύψος οπότε δεν γίνονται
+                clustered τα  elements.
+            */
+            @media (max-height: 800px){ 
+                .st-key-footer-tab {
+                    position:static;
+                    
+                }
+            } 
+        </style>
+    """,unsafe_allow_html=True)
+    
+    with st.container(border=False,key="footer-tab"):
+        
+        
+        # Εξατομίκευση bottom user credentials container
+        st.markdown("""
+            <style>
+                .st-key-user-profile-contaniner { 
+                    display: flex;
+                    flex-direction: column;
+                    
+                    overflow:hidden;
+                    /*background-color: grey;*/
+                    
+                }
+            </style>
+        """, unsafe_allow_html=True)
+        
+        with st.container(border=False, height=50, key="user-profile-contaniner"):
+            email = st.session_state.email
+            username = st.session_state.username
+            first_2_chars = username[:2].upper()
+            
+            st.markdown(f"""
+                
+                <div class="user-profile">
+                    <div class="userprof-div">
+                        <svg class="user-avatar" viewBox="0 0 40 40" width="40" height="40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <defs>
+                            <!-- Darker smoked-glass body -->
+                            <linearGradient id="liquid-glass-fill" x1="15%" y1="0%" x2="85%" y2="100%">
+                            <stop offset="0%" stop-color="#1E293B" stop-opacity="0.65" />
+                            <stop offset="45%" stop-color="#0F172A" stop-opacity="0.78" />
+                            <stop offset="100%" stop-color="#060A12" stop-opacity="0.88" />
+                            </linearGradient>
+                            <!-- Specular rim light (slightly subtler so the circle feels darker) -->
+                            <linearGradient id="liquid-glass-rim" x1="10%" y1="5%" x2="90%" y2="95%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+                            <stop offset="35%" stop-color="#ffffff" stop-opacity="0.10" />
+                            <stop offset="75%" stop-color="#4183CF" stop-opacity="0.08" />
+                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28" />
+                            </linearGradient>
+                            <!-- Toned-down top-edge glossy reflection -->
+                            <radialGradient id="liquid-sheen" cx="35%" cy="18%" r="55%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.25" />
+                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                            </radialGradient>
+                            <!-- Soft glow on the user icon strokes -->
+                            <filter id="glyph-glow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#4183CF" flood-opacity="0.55" />
+                            </filter>
+                        </defs>
+                        <!-- Base glass circle with 1.25px specular border -->
+                        <circle class="avatar-bg" cx="20" cy="20" r="19.25"
+                                fill="url(#liquid-glass-fill)"
+                                stroke="url(#liquid-glass-rim)"
+                                stroke-width="1.25" />
+                        <!-- Subtle inner curved gloss -->
+                        <ellipse cx="18" cy="11" rx="11" ry="6.5" fill="url(#liquid-sheen)" />
+                        <!-- User glyph -->
+                        <g class="avatar-glyph" filter="url(#glyph-glow)">
+                            <text x="20"
+                                    y="20.5"
+                                    text-anchor="middle"
+                                    dominant-baseline="central"
+                                    fill="#E8F3FF"
+                                    font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+                                    font-size="14"
+                                    font-weight="600"
+                                    letter-spacing="0.5">
+                                {first_2_chars}
+                            </text>
+                        </svg>
+                    </div>
+                    <div class="user-creds-container">
+                        <span  style="font-weight:700;">{username}</span>
+                        <span style="color:#8E95A5;">{email}</span>
+                    </div>
+                </div>
+                <style>
+                    /* εξατομίκευση div το οποίο περιέχει τα elements με τα credentials το χρήστη και το user icon */
+                    .user-profile{{
+                        display:flex;
+                        align-items: center;
+                        width:100%;
+                        gap: 15px;
+                        flex-direction: row;
+                        font-size: 1rem;
+                    }}
+                    
+                    .user-creds-container {{
+                        display: flex;
+                        flex-direction: column;
+                        min-width: 0;
+                    }}
+
+                    .user-creds-container span{{
+                        font-family: Plus Jakarta Sans, sans-serif;
+                        font-size:1rem;
+                        text-overflow: ellipsis;
+                        overflow: hidden;
+                        white-space: nowrap;
+                    }}
+
+                    /* εξατομίκευση user profile svg  */
+                    .user-avatar {{
+                        border-radius: 50%;
+                        backdrop-filter: blur(14px) saturate(180%);
+                        -webkit-backdrop-filter: blur(14px) saturate(180%);
+                        box-shadow:
+                          0 8px 20px rgba(10, 18, 30, 0.35),
+                          inset 0 1px 1px rgba(255, 255, 255, 0.35);
+                        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+                    }}
+
+                    
+                   
+                </style>
+            """, unsafe_allow_html=True)
+            
+        
+     
+        logout_button = st.button(icon=":material/logout:", label="Logout", key="logout-button", on_click=delete_token)
+        
+        if logout_button:
+            st.session_state.authenticated = False
+            st.rerun()
 
 # upload button 
 def upload_button():
@@ -782,6 +961,8 @@ def upload_container_for_individual_page():
         else:
             st.info("File has already been uploaded!")
 
+    
+
 
 # ================================================================
 
@@ -797,7 +978,6 @@ def upload_container_for_individual_page():
 
     
 def render_dashboard():
-
 
     # Περίπτωση όπου οι πίνακες earnings και costs είναι κενοί
     if utils.get_earnings().empty or utils.get_losses_or_costs("costs").empty:

@@ -39,6 +39,7 @@ if st.session_state.authenticated == False:
         
         # Eλέγχω το token
         request, ex = validate_token(token)
+        
         # Connection ή Τimeout περίπτωση ή οποιαδήποτε άλλο exception
         if isinstance(ex, requests.exceptions.RequestException):
             run_page(login_signup_page())
@@ -49,6 +50,11 @@ if st.session_state.authenticated == False:
         elif request.status_code == 200:
             # To token είναι valid, redirect στο dashboard
             st.session_state.authenticated = True
+            # Αποθηκεύω το username και το email  το χρήστη
+            st.session_state.username = (request.json().get("username", ""))
+            st.session_state.email = (request.json().get("email", ""))
+            #st.write(st.session_state.username)
+            #st.stop()
             run_page(dashboard_page())
         else:
             run_page(login_signup_page())
@@ -56,5 +62,6 @@ if st.session_state.authenticated == False:
         run_page(login_signup_page())
 else:
     st.session_state.first_run = False
+    
     run_page(dashboard_page())
         
