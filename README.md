@@ -12,6 +12,8 @@ A modern, high-fidelity personal finance and portfolio tracking dashboard built 
 
 ![Dashboard Overview](previews/dashboard_overview_1.png)
 
+![Login Overview](previews/login_page.png)
+
 <details>
 <summary><strong>Click to view more screenshots (Costs, Earnings & Portfolio)</strong></summary>
 
@@ -84,6 +86,7 @@ A modern, high-fidelity personal finance and portfolio tracking dashboard built 
 │   ├── expenses_breakdown_2.png
 │   ├── investments_breakdown_1.png
 │   └── investments_breakdown_2.png
+│   └── login_page.png
 ├── database.db              # SQLite persistent storage (auto-initialized)
 ├── database.py              # Database connection, schemas, cached queries & CRUD logic
 ├── utils.py                 # Mathematical metrics, percentage calculators & formatters
