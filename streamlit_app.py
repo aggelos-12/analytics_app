@@ -646,10 +646,7 @@ with st.sidebar:
                 .st-key-user-profile-contaniner { 
                     display: flex;
                     flex-direction: column;
-                    
-                    overflow:hidden;
-                    /*background-color: grey;*/
-                    
+                    overflow:hidden;     
                 }
             </style>
         """, unsafe_allow_html=True)
