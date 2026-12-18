@@ -35,20 +35,43 @@ def display_message_signup():
             st.success(icon=":material/check_circle:", body=st.session_state.message_signup)
     
 
-# Handler για τα μηνύματα
-def show_message(message, type, category, stop:bool):
-    st.session_state.message_type = type
-    
-    if category == "signup":
-        st.session_state.message_signup = message
-        display_message_signup()
-    else:
-        st.session_state.message_login = message
-        display_message_login()
-    if stop:
-        st.stop()
+
 
 def reset_message():
     st.session_state.message_login = None
     st.session_state.message_signup = None
     st.session_state.message_type = None
+
+# Εμφανίζεται όταν ο χρήστης πατάει τα login/signup buttons
+def button_spinner():
+    st.html("""
+    
+        <style>
+            [data-testid="stMain"] button[kind="secondaryFormSubmit"]:disabled,
+            [data-testid="stMain"] button[kind="secondary"]:disabled {
+                position: relative;
+            }
+
+            [data-testid="stMain"] button[kind="secondaryFormSubmit"] span::after,
+            [data-testid="stMain"] button[kind="secondary"] span::after {
+                content: "";
+                display: inline-block;
+                border: 3px solid rgba(59, 130, 246, 0.15);
+                border-top: 3px solid #3b82f6;
+                border-radius: 50%;
+                width: 22px;
+                height: 22px;
+                animation: spin 1.2s linear infinite;
+                
+                position:absolute;
+            }
+            @keyframes spin {
+                0% { transform: rotate(0deg);}
+                100% { transform: rotate(360deg);}
+            }
+            [data-testid="stMain"] button[kind="secondaryFormSubmit"] p,
+            [data-testid="stMain"] button[kind="secondary"] p {
+                opacity: 0;
+            }
+        </style>
+    """)

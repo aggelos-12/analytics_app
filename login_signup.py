@@ -89,28 +89,7 @@ st.markdown("""
     </style>
 """,unsafe_allow_html=True)
 
-#st.markdown("""
-#    <style>
-#
-#        [data-testid="stMain"] button[kind="secondary"] p::after,
-#        [data-testid="stMain"] button[kind="secondaryFormSubmit"] p::after {
-#            content: "";
-#            display: inline-block;
-#            border: 3px solid rgba(59, 130, 246, 0.15);
-#            border-top: 3px solid #3b82f6;
-#            border-radius: 50%;
-#            width: 16px;
-#            height: 16px;
-#            animation: spin 1.2s linear infinite;
-#            box-shadow:  0 0 2.5px white;
-#        }
-#
-#        @keyframes spin {
-#            0% { transform: rotate(0deg);}
-#            100% { transform: rotate(360deg);}
-#        }
-#    </style>
-#""",unsafe_allow_html=True)
+
 
 # Grid layout
 st.markdown("""
@@ -357,23 +336,28 @@ with st.container(border=True, key="login-signup-container", width=500):
             if not username.strip():
                 st.session_state.message_signup = "Please enter a username to continue."
                 st.session_state.message_type = "err"
-                
+                ls_utils.enable_button()
+                st.rerun()
             elif len(username) < 4:
                 st.session_state.message_signup = "Username must be at least 4 characters long."
                 st.session_state.message_type = "info"
-                
+                ls_utils.enable_button()
+                st.rerun()
             elif all(char.isdigit() for char in username):
                 st.session_state.message_signup = "Username must contain letters and numbers."
                 st.session_state.message_type = "info"
-                
+                ls_utils.enable_button()
+                st.rerun()
             elif not username.isalnum() or not username.islower():
                 st.session_state.message_signup = "Username cannot contain special characters or spaces—use only lowercase letters (a–z) and numbers (0–9)."
                 st.session_state.message_type = "info"
-                
+                ls_utils.enable_button()
+                st.rerun()
             elif not re.fullmatch(r"[a-z0-9]{4,25}", username):
                 st.session_state.message_signup = "Please use only English letters (a–z)."
                 st.session_state.message_type = "info"
-
+                ls_utils.enable_button()
+                st.rerun()
             
 
             # Email check
@@ -386,34 +370,16 @@ with st.container(border=True, key="login-signup-container", width=500):
             if all(password_rules):
                 # Passwords match
                 if pw2 == pw1:
+                    ls_utils.button_spinner()
                     r = api_call("POST", "https://fast-api-auth-fluw.onrender.com/register", json={"username": username, "email": email, "password": pw2})
-                    st.markdown("""
-                        <style>
-                            [data-testid="stMain"] button[kind="secondary"]::after{
-                                content: "";
-                                display: inline-block;
-                                border: 3px solid rgba(59, 130, 246, 0.15);
-                                border-top: 3px solid #3b82f6;
-                                border-radius: 50%;
-                                width: 20px;
-                                height: 20px;
-                                animation: spin 1.2s linear infinite;
-                                position: absolute;
-                            }
-                            @keyframes spin {
-                                0% { transform: rotate(0deg);}
-                                100% { transform: rotate(360deg);}
-                            }
-                            [data-testid="stMain"] button[kind="secondary"] p{
-                                opacity: 0;
-                            }
-                        </style>
-                    """,unsafe_allow_html=True)
+                    
 
 
                     if r == None:
-                        st.error(icon=":material/lock:", body="Unexpected error.")
-                        st.stop()
+                        st.session_state.message_signup = "Unexpected error."
+                        st.session_state.message_type = "err"    
+                        ls_utils.enable_button()
+                        st.rerun()
                     if r.status_code == 200:
                         # Αποθηκεύω το username και το email  το χρήστη
                         st.session_state.username = username
@@ -462,9 +428,11 @@ with st.container(border=True, key="login-signup-container", width=500):
                     
                 else:
                     d = {"username": user, "password": pw}
+
+                    ls_utils.button_spinner()
                     
                     r = api_call("POST","https://fast-api-auth-fluw.onrender.com/token", data=d)
-                   
+                    
 
                     if r == None:
                         login_signups_utils.enable_button()
