@@ -4,4 +4,4 @@ primaryColor = "#4183CF"
 [server]
 enableStaticServing = true
 [client]
-toolbarMode = "minimal"
+toolbarMode = "developer"

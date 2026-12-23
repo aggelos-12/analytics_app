@@ -87,10 +87,15 @@ A modern, high-fidelity personal finance and portfolio tracking dashboard built 
 │   ├── investments_breakdown_1.png
 │   └── investments_breakdown_2.png
 │   └── login_page.png
+├── api_client.py            # API caller for authentication.  
+├── app.py                   # Apps main navigator.
 ├── database.db              # SQLite persistent storage (auto-initialized)
 ├── database.py              # Database connection, schemas, cached queries & CRUD logic
 ├── utils.py                 # Mathematical metrics, percentage calculators & formatters
 ├── loader.py                # CSV ingest parsing and validation pipeline
+├── token_storage.py         # Stored JWT token handler.
+├── login_signups_utils.py   # Diagnostics messages, operations & button spinner.
+├── login_signup.py          # User authentication/creation page.      
 ├── streamlit_app.py         # Main multipage UI layout, custom CSS, and visual components
 └── requirements.txt         # Project dependencies
 
@@ -102,7 +107,7 @@ A modern, high-fidelity personal finance and portfolio tracking dashboard built 
 
 ```
 git clone https://github.com/aggelos-12/analytics_app
-cd financial-analytics-dashboard
+cd cd analytics_app
 
 ```
 

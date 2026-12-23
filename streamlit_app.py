@@ -622,6 +622,7 @@ with st.sidebar:
                 bottom:15px;
                 max-width: 90%;
                 
+                
             }
             /* Αλλάζω δναμικά την θέση του container ανάλογα με το ύψος της οθόνης
                 το position: absolute περνάει πάνω από τα υπόλοιπα elements του sidebar.
@@ -652,7 +653,9 @@ with st.sidebar:
         """, unsafe_allow_html=True)
         
         with st.container(border=False, height=50, key="user-profile-contaniner"):
+            st.session_state.email = "test@email.com"
             email = st.session_state.email
+            st.session_state.username = "test"
             username = st.session_state.username
             first_2_chars = username[:2].upper()
             
@@ -1006,9 +1009,19 @@ def render_dashboard():
         """
         , unsafe_allow_html=True)
 
+    #st.markdown("""
+    #    <style>
+    #        
+    #        [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"] {
+    #            background-image: linear-gradient(to right, rgba(14, 17, 23, 0.7), rgba(42, 48, 60, 0.5)) !important;
+    #            border: 1px solid #0E1117;
+    #        }
+    #    </style>
+    #""",unsafe_allow_html=True)
+
     # METRICS
     with c1:
-        with st.container(border=True):
+        with st.container(border=True, key="test"):
             st.metric(label = f"Gross profit {current_year}", value = f"{database.get_total_gross_profit_year(current_year):,.2f}€", delta=utils.calculate_percentage_difference_year_to_year(database.get_total_gross_profit_year), format="percent", delta_description="vs. last year")
     with c2:
         with st.container(border=True):

@@ -170,12 +170,12 @@ st.markdown("""
     </style>
     """, unsafe_allow_html=True)
 
+
+
 # liquid glass εξατομίκευση για τo βασικό container      
 st.markdown("""
-    
     <style>
-        
-        .st-key-login-signup-container { 
+        .st-key-login-signup-container {
             border: 1px solid rgba(255, 255, 255, 0.15) !important;
             background: rgba(255, 255, 255, 0.025) !important;
             backdrop-filter: blur(3px) url(#lg-filter) blur(6px) saturate(1.5) brightness(1.1);
@@ -459,7 +459,7 @@ with st.container(border=True, key="login-signup-container", width=500):
                             st.session_state.message_type = "suc"
 
                             login_signups_utils.display_message_login()
-                            time.sleep(2)
+                            time.sleep(1)
                             st.session_state.authenticated = True
 
                             login_signups_utils.enable_button()
