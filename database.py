@@ -410,7 +410,7 @@ def get_total_net_profit_of_each_year():
 
 # Χρησιμοποιείτε για να κάνει convert το νόμισμα της επένδυσης
 # σε ευρώ (σε περίπτωση όπου δεν είναι ευρώ)
-@st.cache_data(ttl=3600, show_spinner=False)
+@st.cache_data(ttl=1800, show_spinner=False)
 def get_currency_rates_conversion():
     try:
         current_date = datetime.today()
@@ -442,7 +442,7 @@ def get_currency_rates_conversion():
 
  
 # Επιστρέφει το συνολικό ποσό επενδύσεων, για όσες είναι ACTIVE
-@st.cache_data(show_spinner=False) 
+@st.cache_data(show_spinner=False, ttl=1800) 
 def get_sum_investments():
     conversions = get_currency_rates_conversion()
     if isinstance(conversions, list):
@@ -501,7 +501,7 @@ def get_investments():
     return entries
 
 # Επιστρέφει το συνολικό invested ποσο για τον τωρινό μήνα
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=1800)
 def get_investments_for_current_month(current_month, current_year):
     conversions = get_currency_rates_conversion()
     if isinstance(conversions, list):
@@ -557,7 +557,7 @@ def get_investments_platforms_w_active():
 
 # Επιστρέφει την πλατφόρμα η οποία έχει το μεγαλύτερο συνολικά
 # επενδυμένο ποσό
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=1800)
 def get_most_exposed_platform():
     conversions = get_currency_rates_conversion()
     if isinstance(conversions, list):
@@ -592,7 +592,7 @@ def get_most_exposed_platform():
 
 # Επιστρέφει τον πίνακα INVESTMENTS μόνο με τις στήλες DATE, ENTRY, DESCRIPTION, PLATFORM
 # (εχεί γίνει conversion προηγουμενώς)
-@st.cache_data(show_spinner=False) 
+@st.cache_data(show_spinner=False, ttl=1800) 
 def get_investments_for_line_chart():
     conversions = get_currency_rates_conversion()
     if isinstance(conversions, list):
