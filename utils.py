@@ -6,6 +6,8 @@ import pandas as pd
 
 current_year = datetime.now().year
 
+if "error_message_for_conversions" not in st.session_state:
+    st.session_state.error_msg_for_conversions = None
 
 
 def calculate_percentage_difference_year_to_year(func):
@@ -106,8 +108,14 @@ def calculate_percentage_difference_for_investments():
 
     # Τύπος για υπολογισμός διαφοράς ποσοστού : ((new value - old value) / abs(old value)) * 100
     # Δεν πολλαπλασίαζω με το 100 διότι το κάνει αυτόματα η st.metric 
-    current_value = database.get_investments_for_current_month(today.strftime("%m"), today.year)
-    past_value = database.get_investments_for_current_month(last_month, last_months_year)
+    current_value, error_message1 = database.get_investments_for_current_month(today.strftime("%m"), today.year)
+    past_value, error_message2 = database.get_investments_for_current_month(last_month, last_months_year)
+
+    if isinstance(error_message1, str):
+        st.session_state.error_msg_for_conversions = error_message1
+
+    if isinstance(error_message2, str):
+        st.session_state.error_msg_for_conversions = error_message2
     
     if current_value == None or past_value == None:
         return None
@@ -206,6 +214,21 @@ def get_pending_earnings():
     dataframe_pending_earnings['DATE'] = pd.to_datetime(dataframe_pending_earnings['DATE'], format='mixed')
     dataframe_pending_earnings = dataframe_pending_earnings.sort_values(by="DATE", ascending=False)
     return dataframe_pending_earnings
+
+# Επιστρέφει το σύνολο του πίνακα PENDING_EARNINGS με live rate conversions
+def get_pending_earnings_total_sum():
+    data_pending_earnings = database.get_pending_earnings()
+    dataframe_pending_earnings = pd.DataFrame(data_pending_earnings, columns=['ID', 'CATEGORY', 'PROFIT', 'DESCRIPTION', 'ROI', 'NOTES', 'DATE', 'ISEVENT', 'TOTAL_ROI', 'IMMEDIATE_TRANSFER', 'DATE_OF_EVENT', 'CURRENCY'])
+    usd_to_eur, gbp_to_eur  = database.get_exchange_rates()
+    if isinstance(usd_to_eur, str):
+        return " Unable to fetch live exchange rates. Pending Earnings total is not converted to EUR right now. Please try again shortly.", dataframe_pending_earnings["PROFIT"].sum()
+    else:
+        rates = {
+            "USD": usd_to_eur,
+            "EUR": 1.0,
+            "GBP": gbp_to_eur
+        }
+        return (dataframe_pending_earnings["PROFIT"] * dataframe_pending_earnings["CURRENCY"].map(rates).fillna(1.0)).sum(), None
 
 # Επιστρέφει κατηγορίες πινάκων
 def get_categories(func):

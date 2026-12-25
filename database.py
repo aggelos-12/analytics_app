@@ -428,25 +428,24 @@ def get_currency_rates_conversion():
         usd_to_eur = 1 / rates["USD"]
         # GBP TO EUR exhcange rate
         gbp_to_eur = 1 / rates["GBP"]
-        rates = [usd_to_eur, gbp_to_eur]
-        return rates
+        return usd_to_eur, gbp_to_eur
+        
     
     # Αν για τον οπιαδήποτε λόγο δεν λειτουργει το API θα εμφανιστεί το response.text
     # error code (π.χ. 404, 500, 429)    
     except requests.exceptions.HTTPError as error:
-        return f"API error: {response.text}"
+        return f"API error: {response.text}", error
     # Σε περίπτωση που κοπεί το internet, πέσει DNS ή γίνει timeout
     except requests.exceptions.RequestException as error:
-        return f"Network error {error}"
+        return f"Network error {error}", error
 
  
 # Επιστρέφει το συνολικό ποσό επενδύσεων, για όσες είναι ACTIVE
 def get_sum_investments():
-    conversions = get_currency_rates_conversion()
-    if isinstance(conversions, list):
+    usd_to_eur, gbp_to_eur = get_currency_rates_conversion()
+    if isinstance(usd_to_eur, float):
         connection = get_connection()
         cursor = connection.cursor()
-        
         query = """
                 SELECT COALESCE(SUM(
                                     CASE CURRENCY
@@ -460,7 +459,7 @@ def get_sum_investments():
                 FROM INVESTMENTS
                 WHERE ACTIVE = 1
             """
-        cursor.execute(query, (conversions[0], conversions[1],))
+        cursor.execute(query, (usd_to_eur, gbp_to_eur,))
         result = cursor.fetchone()[0]
         connection.close()
         return result
@@ -500,10 +499,11 @@ def get_investments():
 
 # Επιστρέφει το συνολικό invested ποσο για τον τωρινό μήνα
 def get_investments_for_current_month(current_month, current_year):
-    conversions = get_currency_rates_conversion()
-    if isinstance(conversions, list):
-        connection = get_connection()
-        cursor = connection.cursor()
+    usd_to_eur, gbp_to_eur = get_currency_rates_conversion()
+    connection = get_connection()
+    cursor = connection.cursor()
+    if isinstance(usd_to_eur, float):
+        
         cursor.execute("""
             SELECT COALESCE(SUM(    
                                     CASE CURRENCY
@@ -514,13 +514,22 @@ def get_investments_for_current_month(current_month, current_year):
                                 ), 0.0)
             FROM INVESTMENTS 
             WHERE STRFTIME('%m', DATE) = ? AND STRFTIME('%Y', DATE) = ?  AND ACTIVE = 1""",
-            (conversions[0], conversions[1], f"{current_month}", f"{current_year}")
+            (usd_to_eur, gbp_to_eur, f"{current_month}", f"{current_year}")
         )
         entries = cursor.fetchone()[0]
         connection.close()
-        return entries
+        return entries, None
     else:
-       return "error from conversion rates, list is empty." 
+       error_msg = usd_to_eur
+       query = """
+            SELECT COALESCE(SUM(ENTRY),0.0)                      
+            FROM INVESTMENTS 
+            WHERE STRFTIME('%m', DATE) = ? AND STRFTIME('%Y', DATE) = ?  AND ACTIVE = 1
+            """
+       cursor.execute(query, (f"{current_month}", f"{current_year}"))
+       entries = cursor.fetchone()[0]
+       connection.close()
+       return entries, error_msg 
 
 # Επιστρέφει τον αριθμό τον κατηγοριών των επενδύσεων
 @st.cache_data(show_spinner=False)
@@ -555,8 +564,9 @@ def get_investments_platforms_w_active():
 # Επιστρέφει την πλατφόρμα η οποία έχει το μεγαλύτερο συνολικά
 # επενδυμένο ποσό
 def get_most_exposed_platform():
-    conversions = get_currency_rates_conversion()
-    if isinstance(conversions, list):
+    usd_to_eur, gbp_to_eur = get_currency_rates_conversion()
+    
+    if isinstance(usd_to_eur, float):
         connection = get_connection()
         cursor = connection.cursor()
         cursor.execute("""
@@ -578,7 +588,7 @@ def get_most_exposed_platform():
                                 SELECT SUM(ENTRY) AS SUM_ENTRY FROM CONVERTED_TABLE
                                 GROUP BY PLATFORM
             ))ORDER BY PLATFORM ASC
-        """, (conversions[0], conversions[1],))
+        """, (usd_to_eur, gbp_to_eur,))
         entries = cursor.fetchall() 
         connection.close()
         return entries
@@ -589,8 +599,9 @@ def get_most_exposed_platform():
 # Επιστρέφει τον πίνακα INVESTMENTS μόνο με τις στήλες DATE, ENTRY, DESCRIPTION, PLATFORM
 # (εχεί γίνει conversion προηγουμενώς)
 def get_investments_for_line_chart():
-    conversions = get_currency_rates_conversion()
-    if isinstance(conversions, list):
+    usd_to_eur, gbp_to_eur = get_currency_rates_conversion()
+    
+    if isinstance(usd_to_eur, float):
         connection = get_connection()
         cursor = connection.cursor()
         cursor.execute("""
@@ -608,7 +619,7 @@ def get_investments_for_line_chart():
         SELECT DATE, ENTRY, DESCRIPTION, PLATFORM, QUANTITY
             FROM CONVERTED_TABLE 
             ORDER BY DATE ASC"""
-        , (conversions[0], conversions[1],))
+        , (usd_to_eur, gbp_to_eur,))
         entries = cursor.fetchall()
         connection.close()
         return entries
