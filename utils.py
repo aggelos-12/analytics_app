@@ -132,7 +132,7 @@ def get_earnings():
     # ο πίνκας ΕARNINGS σε μορφή [(element1), (element1)]
     data_earnings = database.get_earnings()
     # μετατρέπεται σε τύπο pandas
-    dataframe_earnings = pd.DataFrame(data_earnings, columns=['ID', 'CATEGORY', 'PROFIT', 'DESCRIPTION', 'ROI', 'NOTES', 'DATE'])
+    dataframe_earnings = pd.DataFrame(data_earnings, columns=['ID', 'CATEGORY', 'PROFIT', 'DESCRIPTION', 'ROI', 'NOTES', 'DATE', 'ORIGINAL_AMOUNT'])
     #Σε περίπτωση όπου ο πίνακας είναι άδειος, διαγράφεται η στήλη ID
     if dataframe_earnings.empty:
         dataframe_earnings = dataframe_earnings.drop(columns=['ID'])
@@ -205,7 +205,7 @@ def get_investments_line_chart():
 # Επιστρέφει τον πίνακα PENDING_EARNINGS ως panas dataframe
 def get_pending_earnings():
     data_pending_earnings = database.get_pending_earnings()
-    dataframe_pending_earnings = pd.DataFrame(data_pending_earnings, columns=['ID', 'CATEGORY', 'PROFIT', 'DESCRIPTION', 'ROI', 'NOTES', 'DATE', 'IMMEDIATE_TRANSFER'])
+    dataframe_pending_earnings = pd.DataFrame(data_pending_earnings, columns=['ID', 'CATEGORY', 'PROFIT', 'DESCRIPTION', 'ROI', 'NOTES', 'DATE', 'IMMEDIATE_TRANSFER', 'CURRENCY'])
     #Σε περίπτωση όπου ο πίνακας είναι άδειος, διαγράφεται η στήλη ID
     if dataframe_pending_earnings.empty:
         return dataframe_pending_earnings.drop(columns=['ID'])
@@ -413,5 +413,5 @@ def delete_all():
 
 
 if __name__=='__main__':
-    print(get_investments_line_chart())
+    print(get_earnings())
     

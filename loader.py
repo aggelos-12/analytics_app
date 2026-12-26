@@ -8,13 +8,13 @@ def add_to_database(dataframe):
     # την σωστή σειρα στηλών για κάθε πίνακα της βάσης
     table_schema = { 
         "costs": ["DATE", "COST", "DESCRIPTION", "CATEGORY", "NOTES"],
-        "earnings": ["CATEGORY", "PROFIT", "DESCRIPTION", "ROI", "NOTES", "DATE"],
+        "earnings": ["CATEGORY", "PROFIT", "DESCRIPTION", "ROI", "NOTES", "DATE", "ORIGINAL_AMOUNT"],
         "investments": ["CATEGORY", "DATE", "ENTRY", "DESCRIPTION", "QUANTITY", "CURRENCY", "PLATFORM", "ACCOUNT", "ACTIVE"],
         "losses": ["CATEGORY", "LOSS", "DESCRIPTION", "DATE", "NOTES"],
-        "pearnings": ["CATEGORY", "PROFIT", "DESCRIPTION", "ROI", "NOTES", "DATE", "IMMEDIATE_TRANSFER"]
+        "pearnings": ["CATEGORY", "PROFIT", "DESCRIPTION", "ROI", "NOTES", "DATE", "IMMEDIATE_TRANSFER", "CURRENCY"]
     }
 
-    # Το παρα
+    
     columns_dtypes = {
         "DATE": "date",
         "COST": "numeric",
@@ -30,7 +30,8 @@ def add_to_database(dataframe):
         "PLATFORM": "str",
         "LOSS": "numeric",
         "IMMEDIATE_TRANSFER": "bool",
-        "ACTIVE": "bool"
+        "ACTIVE": "bool",
+        "ORIGINAL_AMOUNT" : "str"
     }
 
     # Αποθηκεύω τα ονόματα των στηλών του dataframe
@@ -79,7 +80,7 @@ def add_to_database(dataframe):
                     database.add_cost_entry(row[0], row[1], row[2], row[3], row[4])
             elif table == "earnings":
                 for row in dataframe.itertuples(index=False):
-                    database.add_earning_entry(row[0], row[1], row[2], row[3], row[4], row[5])
+                    database.add_earning_entry(row[0], row[1], row[2], row[3], row[4], row[5], row[6])
             elif table == "investments":
                 for row in dataframe.itertuples(index=False): 
                     database.add_investment_entry(row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8])
@@ -88,7 +89,7 @@ def add_to_database(dataframe):
                     database.add_loss_entry(row[0], row[1], row[2], row[3], row[4])
             elif table == "pearnings":
                 for row in dataframe.itertuples(index=False): 
-                    database.add_pending_earning_entry(row[0], row[1], row[2], row[3], row[4], row[5], row[6])
+                    database.add_pending_earning_entry(row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7])
             return "data has been added"
     return "Error! please check you uploaded data" 
             

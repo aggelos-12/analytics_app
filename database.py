@@ -27,7 +27,8 @@ def initialize_database():
             DESCRIPTION TEXT,
             ROI INTEGER,
             NOTES TEXT,
-            DATE  DATE
+            DATE  DATE,
+            ORIGINAL_AMOUNT FLOAT
         );
 
         CREATE TABLE INVESTMENTS(
@@ -60,7 +61,8 @@ def initialize_database():
             ROI INTEGER,
             NOTES TEXT,
             DATE DATE,
-            IMMEDIATE_TRANSFER BOOL
+            IMMEDIATE_TRANSFER BOOL,
+            CURRENCY TINYTEXT
         );
 
     """)
@@ -848,19 +850,19 @@ def add_cost_entry(date, cost, description, category, notes):
 
 
 # Προσθέτει νεο entry στον πίνακα earning
-def add_earning_entry(category, profit, description, roi, notes, date):
+def add_earning_entry(category, profit, description, roi, notes, date, original_amount):
     connection = get_connection()
     cursor = connection.cursor()
-    cursor.execute('INSERT INTO EARNINGS (CATEGORY, PROFIT, DESCRIPTION, ROI, NOTES, DATE) VALUES (UPPER(?), ?, ?, ?, ?, ?)', (category, profit, description, roi, notes, date))
+    cursor.execute('INSERT INTO EARNINGS (CATEGORY, PROFIT, DESCRIPTION, ROI, NOTES, DATE, ORIGINAL_AMOUNT) VALUES (UPPER(?), ?, ?, ?, ?, ?, ?)', (category, profit, description, roi, notes, date, original_amount))
     connection.commit()
     connection.close()
     st.cache_data.clear()
 
 # Προσθέτει νεο entry στον πίνακα pending earning
-def add_pending_earning_entry(category, profit, description, roi, notes, date, immediate_transfer):
+def add_pending_earning_entry(category, profit, description, roi, notes, date, immediate_transfer, currency):
     connection = get_connection()
     cursor = connection.cursor()
-    cursor.execute('INSERT INTO PENDING_EARNINGS (CATEGORY, PROFIT, DESCRIPTION, ROI, NOTES, DATE, IMMEDIATE_TRANSFER) VALUES (UPPER(?), ?, ?, ?, ?, ?, ?)', (category, profit, description, roi, notes, date, immediate_transfer))
+    cursor.execute('INSERT INTO PENDING_EARNINGS (CATEGORY, PROFIT, DESCRIPTION, ROI, NOTES, DATE, IMMEDIATE_TRANSFER, CURRENCY) VALUES (UPPER(?), ?, ?, ?, ?, ?, ?, ?)', (category, profit, description, roi, notes, date, immediate_transfer, currency))
     connection.commit()
     connection.close()
     st.cache_data.clear()
@@ -971,5 +973,14 @@ def delete_all_losses_entry():
 
 
 
+def update():
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute("ALTER TABLE PENDING_EARNINGS ADD COLUMN CURRENCY TINYTEXT")
+    connection.commit()
+    connection.close()
+    st.cache_data.clear()
+
+
 if __name__ == "__main__":
-    pass
+    update()

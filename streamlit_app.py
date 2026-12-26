@@ -2057,7 +2057,7 @@ def dates_or_lenght():
 # διαφοροποιώ τις περιπτώσεις που χρησιμοποιώ την φορμά ανάλογα με τις παρμέτρους
 # που έχουν ή οχι περαστεί στο κάλεσμα της.
 @st.dialog("Add earning")
-def open_add_earning_entry_form(id_selection=None, profit_p=None, description_p=None, roi_p=None, notes_p=None, date_p=None):
+def open_add_earning_entry_form(id_selection=None, profit_p=None, description_p=None, roi_p=None, notes_p=None, date_p=None, original_amount_p=None):
     with st.form("add earning"):
         # Ορίζοντας ως default τιμή των παραμέτρων το None, η function υποστηρίζει διπλή χρήση:
         # 1) Χωρίς παραμέτρους: Τα πεδία παραμένουν κενά/αρχικά για νέα χειροκίνητη καταχώρηση.
@@ -2084,7 +2084,7 @@ def open_add_earning_entry_form(id_selection=None, profit_p=None, description_p=
         submit = st.form_submit_button("Add")
             
         if submit:
-            database.add_earning_entry(category, profit, description, roi, notes, date)
+            database.add_earning_entry(category, profit, description, roi, notes, date, original_amount_p)
             # Στην περίπτωση όπου το form έγινε generated από την μεταφορά entry.
             
             if id_selection!=None:
@@ -2207,15 +2207,19 @@ def render_earnings():
             pass
         else:
             dataframe_earnings = utils.get_earnings()
+            
             edited_df = st.data_editor(
                 dataframe_earnings, 
                 num_rows="delete",
+                placeholder="",
                 height=428,
                 disabled=list(dataframe_earnings.columns.values),
                 column_config={
                                 "DATE" : st.column_config.DateColumn(format="DD/MM/YYYY", help="DD/MM/YYYY"),
+                                "PROFIT": st.column_config.NumberColumn(format ="euro"),
                                 "ID": st.column_config.NumberColumn(default=None, alignment="left"),
                                 "ROI": st.column_config.ProgressColumn(min_value=0,max_value=100,format="%.1f%%"),
+                                "ORIGINAL_AMOUNT": st.column_config.Column(label="ORIGINAL AMOUNT", alignment="right"),
                             }, 
                 hide_index=True, column_order=['DATE', 'CATEGORY', 'PROFIT', 'DESCRIPTION', 'ROI', 'NOTES']
             )
@@ -2383,12 +2387,15 @@ def render_earnings():
                 dataframe_pending_entries,
                 hide_index=True,
                 num_rows="delete",
-                column_order=["DATE", "CATEGORY", "PROFIT", "DESCRIPTION", "ROI",  "NOTES"],
+                placeholder="",
+                column_order=["DATE", "CATEGORY", "PROFIT", "CURRENCY", "DESCRIPTION", "ROI",  "NOTES"],
                 column_config={
                     "PROFIT": st.column_config.Column("PROFIT EST."),
+                    "CURRENCY": st.column_config.Column("CURRENCY", alignment="center"),
                     "ROI": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%.1f"),
                     "DATE": st.column_config.DateColumn("DATE OF SALE",format="DD/MM/YYYY",help="DD/MM/YYYY"),
-                    "ID": None
+                    "ID": None,
+                    "IMEDIATE_TRASNFER": st.column_config.Column("IMEDIATE TRASNFER"),
                 }
             )
             deleted_ids = set(dataframe_pending_entries['ID'].to_list()) - set(edited_df['ID'].to_list())
