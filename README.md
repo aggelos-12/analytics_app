@@ -148,11 +148,11 @@ If bulk importing records via the upload interface, files should follow these he
 
 | Table | Required Columns | 
 | ----- | ----- | 
-| **Earnings** | `CATEGORY`, `PROFIT`, `DESCRIPTION`, `ROI`, `NOTES`, `DATE` | 
+| **Earnings** | `CATEGORY`, `PROFIT`, `DESCRIPTION`, `ROI`, `NOTES`, `DATE`, `ORIGINAL_AMOUNT` | 
 | **Costs** | `DATE`, `COST`, `DESCRIPTION`, `CATEGORY`, `NOTES` | 
 | **Losses** | `CATEGORY`, `LOSS`, `DESCRIPTION`, `DATE`, `NOTES` | 
 | **Investments** | `DATE`, `ENTRY`, `DESCRIPTION`, `AMOUNT`, `CURRENCY`, `PLATFORM`, `ACCOUNT` | 
-| **Pending Earnings** | `CATEGORY`, `PROFIT`, `DESCRIPTION`, `ROI`, `NOTES`, `DATE`, `IMMEDIATE_TRANSFER` | 
+| **Pending Earnings** | `CATEGORY`, `PROFIT`, `DESCRIPTION`, `ROI`, `NOTES`, `DATE`, `IMMEDIATE_TRANSFER`, `CURRENCY` | 
 
 Pre-formatted sample templates can be downloaded directly from the sidebar inside the running dashboard.
 
