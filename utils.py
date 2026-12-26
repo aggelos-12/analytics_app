@@ -6,8 +6,7 @@ import pandas as pd
 
 current_year = datetime.now().year
 
-if "error_message_for_conversions" not in st.session_state:
-    st.session_state.error_msg_for_conversions = None
+
 
 
 def calculate_percentage_difference_year_to_year(func):
@@ -194,9 +193,9 @@ def get_investments():
 # Επιστρέφει τον πίνακα INVESTMENTS ως panas dataframe με τις στήλες "DATE", "ENTRY", "DESCRIPTION", "CURRENCY"
 def get_investments_line_chart():
     current_date = datetime.today()
-    dataframe_investments_for_chart = database.get_investments_for_line_chart()
-    if isinstance(dataframe_investments_for_chart, str):
-        return None
+    dataframe_investments_for_chart, error_msg = database.get_investments_for_line_chart()
+    if error_msg is not None:
+        st.session_state.error_msg_for_conversions = error_msg
     dataframe_investments_for_chart = pd.DataFrame(dataframe_investments_for_chart, columns=["DATE", "ENTRY", "DESCRIPTION", "PLATFORM", "QUANTITY"])
     dataframe_investments_for_chart["DATE"] = pd.to_datetime(dataframe_investments_for_chart["DATE"], format="mixed")
     
@@ -237,17 +236,18 @@ def get_categories(func):
     return data_categories
 
 def get_platform_w_biggest_exposure():
-    data = database.get_most_exposed_platform()
-    # Error από τα conversion rates
-    if isinstance(data, str):
-        return data
+    data, error_msg = database.get_most_exposed_platform()
+    if error_msg is not None:
+        st.session_state.error_msg_for_conversions = error_msg
     if len(data) == 0:
         return None
     
     df = pd.DataFrame(data, columns=["TOTAL", "PLATFORM"])
     rows, columns = df.shape
     if rows >= 1:
-        total_sum_of_investments = database.get_sum_investments()
+        total_sum_of_investments, error_msg = database.get_sum_investments()
+        if error_msg is not None:
+            st.session_state.error_msg_for_conversions = error_msg
         platforms_part = df["TOTAL"][0]
         result = [platforms_part/total_sum_of_investments, df["PLATFORM"][0]]
         return result

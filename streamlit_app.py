@@ -59,6 +59,8 @@ if "show_costs" not in st.session_state:
 if "upload_version_main_upload_container" not in st.session_state:
     st.session_state.upload_version_main_upload_container = 0
 
+if "error_msg_for_conversions" not in st.session_state:
+    st.session_state.error_msg_for_conversions = None
 
 # Τώρινος χρόνος
 current_year = datetime.now().year
@@ -2733,9 +2735,12 @@ def render_investments():
     
     # METRICS
     with topcol1:
-        total_port_value = database.get_sum_investments()
+        total_port_value, error_msg = database.get_sum_investments()
         if isinstance(total_port_value, float):
-                st.metric("Total amount invested", f"{database.get_sum_investments():,.2f}€", border=True, delta=utils.calculate_percentage_difference_for_investments(), format="percent", delta_description="vs. last month")
+                # Network or API error
+                if st.session_state.error_msg_for_conversions is not None:
+                    st.toast(body=st.session_state.error_message_for_conversions,  icon="⚠️", duration="infinite")
+                st.metric("Total amount invested", f"{total_port_value:,.2f}€", border=True, delta=utils.calculate_percentage_difference_for_investments(), format="percent", delta_description="vs. last month")
         else:
             st.toast(f"{total_port_value}", icon="⚠️", duration="infinite")
     
@@ -2822,8 +2827,9 @@ def render_investments():
                                     color = ['#3B82F6', '#06B6D4', '#F43F5E', '#6366F1', '#8B5CF6', '#EC4899', '#475569'],                                
                                 ),
                                 "ACCOUNT": None,
+                                "CURRENCY": st.column_config.Column(alignment="center"),
                                 "ACTIVE": st.column_config.CheckboxColumn(),
-                                "ENTRY": st.column_config.NumberColumn(help="Total Amount Invested")
+                                "ENTRY": st.column_config.NumberColumn("ENTRY (TOTAL)")
                             }, 
                 hide_index=True
             )

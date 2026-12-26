@@ -443,9 +443,9 @@ def get_currency_rates_conversion():
 # Επιστρέφει το συνολικό ποσό επενδύσεων, για όσες είναι ACTIVE
 def get_sum_investments():
     usd_to_eur, gbp_to_eur = get_currency_rates_conversion()
+    connection = get_connection()
+    cursor = connection.cursor()
     if isinstance(usd_to_eur, float):
-        connection = get_connection()
-        cursor = connection.cursor()
         query = """
                 SELECT COALESCE(SUM(
                                     CASE CURRENCY
@@ -462,9 +462,20 @@ def get_sum_investments():
         cursor.execute(query, (usd_to_eur, gbp_to_eur,))
         result = cursor.fetchone()[0]
         connection.close()
-        return result
-    else:  
-        return "error from conversion rates, list is empty." 
+        return result, None
+    else: 
+        error_msg = usd_to_eur
+        query = """
+             SELECT COALESCE(SUM(ENTRY),0.0)                      
+             FROM INVESTMENTS 
+             WHERE ACTIVE = 1
+             """
+        cursor.execute(query)
+        result = cursor.fetchone()[0]
+        connection.close()
+        return result, error_msg 
+         
+        
     
 
 # Επιστρέφει τα κόστη και τις ζημιές ανά κατηγορία
@@ -565,10 +576,10 @@ def get_investments_platforms_w_active():
 # επενδυμένο ποσό
 def get_most_exposed_platform():
     usd_to_eur, gbp_to_eur = get_currency_rates_conversion()
-    
+    connection = get_connection()
+    cursor = connection.cursor()
     if isinstance(usd_to_eur, float):
-        connection = get_connection()
-        cursor = connection.cursor()
+        
         cursor.execute("""
             WITH CONVERTED_TABLE AS (
                 SELECT COALESCE( 
@@ -591,19 +602,37 @@ def get_most_exposed_platform():
         """, (usd_to_eur, gbp_to_eur,))
         entries = cursor.fetchall() 
         connection.close()
-        return entries
+        return entries, None
     else:
-        return "error from conversion rates, list is empty." 
+        error_msg = usd_to_eur
+        query = """
+            WITH CONVERTED_TABLE AS (
+                SELECT COALESCE(ENTRY, 0.0) AS ENTRY, PLATFORM
+                    FROM INVESTMENTS
+                    WHERE ACTIVE = 1
+                )
+                SELECT SUM(ENTRY) AS MAX_ENTRY, PLATFORM
+                FROM CONVERTED_TABLE
+                GROUP BY PLATFORM
+                HAVING MAX_ENTRY = (SELECT MAX(SUM_ENTRY) FROM (
+                                    SELECT SUM(ENTRY) AS SUM_ENTRY FROM CONVERTED_TABLE
+                                    GROUP BY PLATFORM
+                ))ORDER BY PLATFORM ASC
+             """
+        cursor.execute(query)
+        entries = cursor.fetchall()
+        connection.close()
+        return entries, error_msg 
 
 
 # Επιστρέφει τον πίνακα INVESTMENTS μόνο με τις στήλες DATE, ENTRY, DESCRIPTION, PLATFORM
 # (εχεί γίνει conversion προηγουμενώς)
 def get_investments_for_line_chart():
     usd_to_eur, gbp_to_eur = get_currency_rates_conversion()
-    
+    connection = get_connection()
+    cursor = connection.cursor()
     if isinstance(usd_to_eur, float):
-        connection = get_connection()
-        cursor = connection.cursor()
+        
         cursor.execute("""
         WITH CONVERTED_TABLE AS (
             SELECT DATE, COALESCE( 
@@ -622,9 +651,23 @@ def get_investments_for_line_chart():
         , (usd_to_eur, gbp_to_eur,))
         entries = cursor.fetchall()
         connection.close()
-        return entries
+        return entries, None
     else:
-        return "error from conversion rates, list is empty."
+        error_msg = usd_to_eur
+        query = """
+            WITH CONVERTED_TABLE AS (
+                SELECT DATE, COALESCE(ENTRY, 0.0) AS ENTRY, DESCRIPTION, PLATFORM, QUANTITY
+                FROM INVESTMENTS
+                WHERE ACTIVE = 1
+            )
+            SELECT DATE, ENTRY, DESCRIPTION, PLATFORM, QUANTITY
+                FROM CONVERTED_TABLE 
+                ORDER BY DATE ASC
+        """
+        cursor.execute(query)
+        entries = cursor.fetchall()
+        connection.close()
+        return entries, error_msg 
 
 
 
