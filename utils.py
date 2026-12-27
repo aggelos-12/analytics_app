@@ -229,6 +229,10 @@ def get_pending_earnings_total_sum():
         }
         return (dataframe_pending_earnings["PROFIT"] * dataframe_pending_earnings["CURRENCY"].map(rates).fillna(1.0)).sum(), None
 
+
+    
+
+
 # Επιστρέφει κατηγορίες πινάκων
 def get_categories(func):
     data_categories = func()
@@ -290,7 +294,8 @@ def add_template_row(dataframe,table):
             "DESCRIPTION": "your description",
             "ROI" :0,
             "NOTES": "your notes",
-            "DATE": "yyyy/mm/dd"
+            "DATE": "yyyy/mm/dd",
+            "ORIGINAL_AMOUNT": "1 $"
         })
     elif table == "costs":
         template_row = pd.Series({ 
@@ -330,7 +335,8 @@ def add_template_row(dataframe,table):
             "ROI" :0,
             "NOTES": "your notes",
             "DATE": "yyyy/mm/dd",
-            "IMMEDIATE_TRANSFER": 1
+            "IMMEDIATE_TRANSFER": 1,
+            "CURRENCY": "EUR"
         })        
 
 
@@ -401,6 +407,21 @@ def format_donut_chart_data(df):
     # Τελικό df
     final_df = pd.concat([df,new_df2], ignore_index=True)
     return final_df
+
+# Convert τα profits σε ευρώ πρήν τα προσθέσει στον πίνακα earnings
+def convert_currency_for_profits(row):
+    usd_to_eur, gbp_to_eur  = database.get_currency_rates_conversion()
+    # Network error or API error
+    if isinstance(usd_to_eur, str):
+        return " Unable to fetch live exchange rates. Please enter the EUR amount manually or try again shortly.", None
+    else:
+        if row["CURRENCY"].iloc[0] == "GBP":
+            original_profit = f"{row["PROFIT"].iloc[0]}" + " £"
+            converted_profit = round(row["PROFIT"].iloc[0] * gbp_to_eur, 2)
+        else:
+            original_profit = f"{row["PROFIT"].iloc[0]}" + " $"
+            converted_profit = round(row["PROFIT"].iloc[0] * usd_to_eur, 2)
+    return original_profit, converted_profit
 
 
 

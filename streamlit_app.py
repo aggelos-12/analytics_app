@@ -2110,7 +2110,16 @@ def open_add_pending_earning_entry_form():
             label = "Select Category", options=utils.get_categories(database.get_pending_earnings_categories),index=0,
             accept_new_options = True, help="Select/Add Category"
         )         
-        profit = st.number_input("Net Profit (€)", min_value=0.0)
+        profit = st.number_input("Net Profit", min_value=0.0)
+        currency = st.selectbox(
+            label = "Select Currency", options=["EUR", "USD", "GBP"], 
+            index=0, 
+            accept_new_options = False,
+            help="Currency conversion is currently supported for USD and GBP to EUR only"
+        )
+        # Μετατρέπω το currency σε κεφαλαία
+        currency = currency.upper()
+
         description = st.text_input("Description")
         roi = st.number_input("ROI")
         immediate_transfer = st.toggle("Immediate Transfer", value=True, key="immediate_transfer_toggle")
@@ -2119,7 +2128,7 @@ def open_add_pending_earning_entry_form():
         submit = st.form_submit_button("Add")
             
         if submit:
-            database.add_pending_earning_entry(category, profit, description, roi, notes, date, immediate_transfer)
+            database.add_pending_earning_entry(category, profit, description, roi, notes, date, immediate_transfer, currency)
             st.rerun()
 
 
@@ -2216,7 +2225,7 @@ def render_earnings():
                 disabled=list(dataframe_earnings.columns.values),
                 column_config={
                                 "DATE" : st.column_config.DateColumn(format="DD/MM/YYYY", help="DD/MM/YYYY"),
-                                "PROFIT": st.column_config.NumberColumn(format ="euro"),
+                                "PROFIT": st.column_config.NumberColumn(format ="%,f €"),
                                 "ID": st.column_config.NumberColumn(default=None, alignment="left"),
                                 "ROI": st.column_config.ProgressColumn(min_value=0,max_value=100,format="%.1f%%"),
                                 "ORIGINAL_AMOUNT": st.column_config.Column(label="ORIGINAL AMOUNT", alignment="right"),
@@ -2359,24 +2368,52 @@ def render_earnings():
                         # με την database.add_earning_entry το date() επιστρέφει μόνο την ημερομηνία
                         # και σβήνει το time
                         date = str(row["DATE"].iloc[0].date())
-                        
-                        database.add_earning_entry(
-                            row["CATEGORY"].iloc[0],
-                            row["PROFIT"].iloc[0],
-                            row["DESCRIPTION"].iloc[0],
-                            int(row["ROI"].iloc[0]),
-                            row["NOTES"].iloc[0],
-                            date,
-                        )
+                        # Currency is in GBP OR USD
+                        if row["CURRENCY"].iloc[0] == "GBP" or row["CURRENCY"].iloc[0] == "USD":
+                            original_profit, converted_profit = utils.convert_currency_for_profits(row)
+                            if converted_profit is None:
+                                st.toast(body=original_profit, icon="⚠️", duration="long")
+                            else:
+                                database.add_earning_entry(
+                                    row["CATEGORY"].iloc[0],
+                                    converted_profit,
+                                    row["DESCRIPTION"].iloc[0],
+                                    row["ROI"].iloc[0],
+                                    row["NOTES"].iloc[0],
+                                    date,
+                                    original_profit
+                                )
+                                                        
 
-                        database.delete_pending_earning_entry(id_selection)
-                        st.rerun()
+                            database.delete_pending_earning_entry(id_selection)
+                            st.rerun()
+                        else:
+                            database.add_earning_entry(
+                                    row["CATEGORY"].iloc[0],
+                                    row["PROFIT"].iloc[0],
+                                    row["DESCRIPTION"].iloc[0],
+                                    row["ROI"].iloc[0],
+                                    row["NOTES"].iloc[0],
+                                    date,
+                                    None
+                                )
+                                                        
+                            database.delete_pending_earning_entry(id_selection)
+                            st.rerun()    
 
                     # Το entry χρειάζεται περαιτέρω επεξεργασία οπότε
                     # ανοίγει το form για να συμπληρωθούν τα δεδομένα
                     else:
+                        if row["CURRENCY"].iloc[0] == "GBP" or row["CURRENCY"].iloc[0] == "USD":
+                            original_profit, converted_profit = utils.convert_currency_for_profits(row)
+                            if converted_profit is None:
+                                st.toast(body=original_profit, icon="⚠️", duration="infinite")
+                                original_profit = None
+                            open_add_earning_entry_form(id_selection, converted_profit, row["DESCRIPTION"].iloc[0], row["ROI"].iloc[0], row["NOTES"].iloc[0], row["DATE"].iloc[0], original_profit)
+                        else:
+                            open_add_earning_entry_form(id_selection, row["PROFIT"].iloc[0], row["DESCRIPTION"].iloc[0], row["ROI"].iloc[0], row["NOTES"].iloc[0], row["DATE"].iloc[0],  None)
                         
-                        open_add_earning_entry_form(id_selection, row["PROFIT"].iloc[0], row["DESCRIPTION"].iloc[0], row["ROI"].iloc[0], row["NOTES"].iloc[0], row["DATE"].iloc[0])
+                        
                         # Καθέ φορα όπου αλλάζει το key του widget γίνεται εκ νέου
                         # generate το st.selectbox οπότε δεν κρατάει την πάλια του τιμή
                         # άρα ξαναεπιστρέφει στον index = None, οπότε δεν συμπίτπτουν
@@ -2392,7 +2429,7 @@ def render_earnings():
                 column_config={
                     "PROFIT": st.column_config.Column("PROFIT EST."),
                     "CURRENCY": st.column_config.Column("CURRENCY", alignment="center"),
-                    "ROI": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%.1f"),
+                    "ROI": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%.1f%%"),
                     "DATE": st.column_config.DateColumn("DATE OF SALE",format="DD/MM/YYYY",help="DD/MM/YYYY"),
                     "ID": None,
                     "IMEDIATE_TRASNFER": st.column_config.Column("IMEDIATE TRASNFER"),
