@@ -1280,123 +1280,155 @@ def render_dashboard():
     #  ----------    BAR CHART GROSS PROFITS ΚΑΙ COSTS & LOSESS    ----------
     
     with st.container(border=True):
-        
-        fig = go.Figure()
-        
-        fig.add_trace(go.Bar(
-            y=profit,
-            x=months,
-            name='Gross Profit',
-            marker=dict(
-                color='#0E1F1F',
-                line=dict(color="#10B981", width=1.5)
-                
-            ),
-            
-            hovertemplate="<b>Gross Profits</b><br>Month: %{x}<br>Amount: %{y}<extra></extra>"
-    
-        ))
-        
-        fig.add_trace(go.Bar(
-            y=cost_losses,
-            x=months2,
-            name='Costs & Losses',
-            
-            marker=dict(
-                color='#212628',
-                line=dict(color="#FB7185", width=1.5)
-                
-            ),
-            hovertemplate="<b>Costs & Losses</b><br>Month: %{x}<br>Amount: %{y}<extra></extra>"
-        ))
-        
-        # gross profit κείμενο κάτω από το bar chart
-        fig.add_annotation(
-            x=0.2,
-            y=-0.38,
-            text="""<span style="color:#10B981; font-size:1.2rem;">●</span>  <span style="font-size:1.35rem;">Total Gross Profit: </span>""",
-            showarrow=False,
-            xanchor="left", yanchor="bottom",
-            xref="paper", yref="paper",
-            font=dict(
-                color="#A3ABBC"),
-            
-        )
-    
-        fig.add_annotation(
-            x=0.35,
-            y=-0.38,
-            text=f"""<span style="font-size:1.35rem;">{database.get_total_gross_profit_year(current_year)}€</span>""",
-            showarrow=False,
-            xanchor="left", yanchor="bottom",
-            xref="paper", yref="paper",
-            font=dict(
-                color="white"),
-        
-        )
-    
-        # costs & losses κείμενο κάτω από το bar chart
-        fig.add_annotation(
-            x=0.7,
-            y=-0.38,
-            text="""<span style="color:#FB7185; font-size:1.2rem;">●</span>  <span style="font-size:1.35rem;">Total Costs & Losses: </span>""",
-            showarrow=False,
-            xanchor="right", yanchor="bottom",
-            xref="paper", yref="paper",
-            font=dict(
-                color="#A3ABBC"),
-            
-        )
-    
-        fig.add_annotation(
-            x=0.76,
-            y=-0.38,
-            text=f"""<span style="font-size:1.35rem;">€{database.get_cost_losses_year(current_year)}</span>""",
-            showarrow=False,
-            xanchor="right", yanchor="bottom",
-            xref="paper", yref="paper",
-            font=dict(
-                color="white"),
-            
-        )
-        
-    
-        fig.add_shape(
-            type="line",
-            line=dict(
-                color="#3D4044",
-                width=1
-            ),
-            xref="paper", yref="paper",
-            x0=-1,       # Left margin offset
-            x1=3,       # Right margin offset
-            y0=-0.22,      # Vertical position (adjust to sit between 'Month' and the totals)
-            y1=-0.22,
-        )
-        fig.update_layout(
-            height=550, 
-            barcornerradius=8,  
-            margin=dict(b=150,t=40),
-            hoverlabel=dict(
-                bgcolor="#292A33",
-                bordercolor="white",
-                font_size=16,
-                font_family='Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif',
-                font_shadow="1px 1px 10px white",
-                    
-            ),  
-        )
 
-        fig.update_traces(
+        if profit:
+            fig = go.Figure()
             
-        )          
+            fig.add_trace(go.Bar(
+                y=profit,
+                x=months,
+                name='Gross Profit',
+                marker=dict(
+                    color='#0E1F1F',
+                    line=dict(color="#10B981", width=1.5)
+                    
+                ),
+                
+                hovertemplate="<b>Gross Profits</b><br>Month: %{x}<br>Amount: %{y}<extra></extra>"
         
-        fig.update_yaxes(title_font=dict(size=22), tickfont=dict(size=18, color="#94A3B8"), tickprefix="€")
-        fig.update_xaxes(title_font=dict(size=22), tickfont=dict(size=18, color="#94A3B8"), type="category")
+            ))
+            
+            fig.add_trace(go.Bar(
+                y=cost_losses,
+                x=months2,
+                name='Costs & Losses',
+                
+                marker=dict(
+                    color='#212628',
+                    line=dict(color="#FB7185", width=1.5)
+                    
+                ),
+                hovertemplate="<b>Costs & Losses</b><br>Month: %{x}<br>Amount: %{y}<extra></extra>"
+            ))
+            
+            # gross profit κείμενο κάτω από το bar chart
+            fig.add_annotation(
+                x=0.2,
+                y=-0.38,
+                text="""<span style="color:#10B981; font-size:1.2rem;">●</span>  <span style="font-size:1.35rem;">Total Gross Profit: </span>""",
+                showarrow=False,
+                xanchor="left", yanchor="bottom",
+                xref="paper", yref="paper",
+                font=dict(
+                    color="#A3ABBC"),
+                
+            )
         
-        st.subheader("Performance")
-        st.caption("Gross Profit vs Costs & Losses")
-        st.plotly_chart(fig)
+            fig.add_annotation(
+                x=0.35,
+                y=-0.38,
+                text=f"""<span style="font-size:1.35rem;">{database.get_total_gross_profit_year(current_year)}€</span>""",
+                showarrow=False,
+                xanchor="left", yanchor="bottom",
+                xref="paper", yref="paper",
+                font=dict(
+                    color="white"),
+            
+            )
+        
+            # costs & losses κείμενο κάτω από το bar chart
+            fig.add_annotation(
+                x=0.7,
+                y=-0.38,
+                text="""<span style="color:#FB7185; font-size:1.2rem;">●</span>  <span style="font-size:1.35rem;">Total Costs & Losses: </span>""",
+                showarrow=False,
+                xanchor="right", yanchor="bottom",
+                xref="paper", yref="paper",
+                font=dict(
+                    color="#A3ABBC"),
+                
+            )
+        
+            fig.add_annotation(
+                x=0.76,
+                y=-0.38,
+                text=f"""<span style="font-size:1.35rem;">€{database.get_cost_losses_year(current_year)}</span>""",
+                showarrow=False,
+                xanchor="right", yanchor="bottom",
+                xref="paper", yref="paper",
+                font=dict(
+                    color="white"),
+                
+            )
+            
+        
+            fig.add_shape(
+                type="line",
+                line=dict(
+                    color="#3D4044",
+                    width=1
+                ),
+                xref="paper", yref="paper",
+                x0=-1,       # Left margin offset
+                x1=3,       # Right margin offset
+                y0=-0.22,      # Vertical position (adjust to sit between 'Month' and the totals)
+                y1=-0.22,
+            )
+            fig.update_layout(
+                height=550, 
+                barcornerradius=8,  
+                margin=dict(b=150,t=40),
+                hoverlabel=dict(
+                    bgcolor="#292A33",
+                    bordercolor="white",
+                    font_size=16,
+                    font_family='Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif',
+                    font_shadow="1px 1px 10px white",
+                        
+                ),  
+            )
+
+            fig.update_traces(
+                
+            )          
+            
+            fig.update_yaxes(title_font=dict(size=22), tickfont=dict(size=18, color="#94A3B8"), tickprefix="€")
+            fig.update_xaxes(title_font=dict(size=22), tickfont=dict(size=18, color="#94A3B8"), type="category")
+            
+            st.subheader("Performance")
+            st.caption("Gross Profit vs Costs & Losses")
+            st.plotly_chart(fig)
+        else:
+            st.markdown("""
+                <div class="no-rec-trans-main" style="padding: 64px 20px;">
+                    <div class="no-rec-trans-icon">
+                       <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 100 100"
+                            width="48"
+                            height="48"
+                            fill="none"
+                        >
+                            <g
+                                stroke="#38BDF8"
+                                stroke-width="7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <!-- Three ascending rounded bars -->
+                                <rect x="16" y="70" width="15" height="18" rx="3.5" />
+                                <rect x="42.5" y="57" width="15" height="31" rx="3.5" />
+                                <rect x="69" y="44" width="15" height="44" rx="3.5" />
+                                <!-- Curved upward trend arrow -->
+                                <path d="M 18 49 Q 45 43 72 15" />
+                                <path d="M 56 14 L 73 14 L 72 28" />
+                            </g>
+                        </svg>
+                    </div>
+                    <h3>No performance data yet</h4>
+                    <p style="color: #9ca3af; font-size: 17px;">Add earnings or expenses to compare Gross Profit vs. Costs &amp; Losses</p>
+                </div>
+            """, unsafe_allow_html=True)
 
 
 
