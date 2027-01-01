@@ -1049,7 +1049,8 @@ def render_dashboard():
     # GROSS PROFIT IS 0 
     if not gross_profit_for_each_month:
         st.toast(body=" Gross profit for the current year is 0", icon="⚠️", duration="infinite")
-        st.stop()
+        
+        
         
     # Για να μετατρέψω την παραπάνω λίστα σε 2 μοναδικές λίστες αρκεί
     # να πάρω το πρώτο και δεύτερο στοιχείο από το κάθε tuple και να το προσθέσω σε 
@@ -1066,40 +1067,72 @@ def render_dashboard():
     cost_losses = [element[1] for element in total_costs_losses_each_month]
     cost_losses = [f"{element:.2f}" for element in cost_losses]
 
-
+    
     # COSTS & LOSSES ARE 0
     if not total_costs_losses_each_month:
         st.toast(body=" Costs&Losses for the current year are 0", icon="⚠️", duration="infinite")
-        st.stop()
+        #st.stop()
 
 
     recent_transc, donutc = st.columns(2)
 
-    
+   
 
     df_10_recent_trans = pd.DataFrame(database.get_10_recent_transactions(), columns=["DATE", "DESCRIPTION", "CATEGORY", "AMOUNT"])
     
     with recent_transc:
-        with st.container(border=True):
-            st.subheader(":material/wallet: Recent Transactions")
-            st.dataframe(
-                df_10_recent_trans,
-                hide_index =True,
-                column_config={
-                    "DATE" : st.column_config.DateColumn(format="localized"),
-                    "AMOUNT": st.column_config.NumberColumn(format="%f€"),
-                    "CATEGORY": st.column_config.MultiselectColumn(
-                                    disabled=True,
-                                    options=df_10_recent_trans["CATEGORY"].tolist(),
-                                    color = ['#3B82F6', '#06B6D4', '#F43F5E', '#6366F1', '#8B5CF6', '#EC4899', '#475569'],
-                                    
-                                ),
-                },
+        with st.container(border=True,  height=488):
+            
+            # not empty
+            if gross_profit_for_each_month or not (df_10_recent_trans.empty):
+                st.subheader(":material/wallet: Recent Transactions")
+                st.dataframe(
+                    df_10_recent_trans,
+                    hide_index =True,
+                    column_config={
+                        "DATE" : st.column_config.DateColumn(format="localized"),
+                        "AMOUNT": st.column_config.NumberColumn(format="%f€"),
+                        "CATEGORY": st.column_config.MultiselectColumn(
+                                        disabled=True,
+                                        options=df_10_recent_trans["CATEGORY"].tolist(),
+                                        color = ['#2563EB', '#0891B2', '#D93654', '#4F46E5', '#7C3AED', '#CF357E', '#3E4A5B'],
+                                        
+                                    ),
+                    },
 
-            )
+                )
+            # empty
+            else:
+                st.markdown("""
+            <div class="no-rec-trans-main">
+                <div class="no-rec-trans-icon">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 100 100"
+                        width="64"
+                        height="64"
+                        fill="none"
+                    >
+                        <g
+                            stroke="#38BDF8"
+                            stroke-width="6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <rect x="21" y="12" width="58" height="76" rx="9" />
+                            <line x1="35" y1="30" x2="65" y2="30" />
+                            <line x1="35" y1="45" x2="58" y2="45" />
+                            <line x1="35" y1="60" x2="50" y2="60" />
+                        </g>
+                    </svg>
+                </div>
+                <br>
+                <h3 style="font-size: 22px;">No transaction data available</h3>
+            </div>
+        """, unsafe_allow_html=True)
+                        
 
-        
-
+    
 
     # Pandas dataframe με μόνο τα κόστη του τωρινού μήνα summed ανα κατηγορία
     costs_for_current_month_df = utils.format_donut_chart_data(utils.get_costs_for_donut_chart())
@@ -1122,10 +1155,10 @@ def render_dashboard():
                                 width="64" 
                                 height="64" 
                                 fill="none"
-                                style="filter: drop-shadow(0px 0px 14px rgb(255,255,255, 0.2)); overflow: visible;"
+                                style="overflow: visible;"
                             >
                                 <!-- Card Outline & Details -->
-                                <g stroke="white" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+                                <g stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="7" y="11" width="76" height="66" rx="13" />
                                     <line x1="7" y1="28" x2="83" y2="28" />
                                     <line x1="7" y1="41" x2="83" y2="41" />
@@ -1142,7 +1175,7 @@ def render_dashboard():
                             </svg>
                         </div>
                         <br>
-                        <div class="no-rec-text">There are curretly no expenses in {today.strftime("%B")} {today.strftime("%Y")}</div>
+                        <h3 style="font-size: 22px;">There are no expenses in {today.strftime("%B")} {today.strftime("%Y")}</h3>
                     </div>
                 """,unsafe_allow_html=True)
                 st.markdown("""
@@ -1162,18 +1195,15 @@ def render_dashboard():
                             justify-content: center;
                             align-items: center; 
                             border-radius: 9999px;
-                            border: 1px solid #3D4044;
-                            background-color: #151C29;
-                            width: 120px;
-                            height: 120px;
-                            
+                            background: rgba(41, 181, 232, 0.1);
+                            border: 2px solid rgba(41, 181, 232, 0.25);
+                            min-width: 90px;
+                            max-width: 90px;
+                            width: 90px;
+                            aspect-ratio: 1/1;   
                         }
 
-                        .no-rec-text { 
-                            font-size: 20px;
-                            font-weight: bold;
-                            letter-spacing: 1px;
-                        }
+                        
                     </style>
 
                 """,unsafe_allow_html=True)
@@ -1182,7 +1212,7 @@ def render_dashboard():
                 fig = go.Figure(data=[go.Pie(labels=labels, values=values, hole=.7, name="Total costs for current month")])
                 fig.update_layout(height=394)
 
-                colors = ['#3B82F6', '#06B6D4', '#F43F5E', '#6366F1', '#8B5CF6', '#EC4899', '#475569']
+                colors = ['#2563EB', '#0891B2', '#D93654', '#4F46E5', '#7C3AED', '#CF357E', '#3E4A5B']
 
                 fig.update_traces(
                     marker=dict(colors=colors, line=dict(color='#141C28', width=4)), rotation=90, textfont_size=15,
@@ -1248,6 +1278,7 @@ def render_dashboard():
     
 
     #  ----------    BAR CHART GROSS PROFITS ΚΑΙ COSTS & LOSESS    ----------
+    
     with st.container(border=True):
         
         fig = go.Figure()
@@ -1261,6 +1292,7 @@ def render_dashboard():
                 line=dict(color="#10B981", width=1.5)
                 
             ),
+            
             hovertemplate="<b>Gross Profits</b><br>Month: %{x}<br>Amount: %{y}<extra></extra>"
     
         ))
@@ -1926,7 +1958,7 @@ def render_costs_losses():
             fig = go.Figure(data=[go.Pie(labels=labels, values=values, hole=.7, name="Total Outflow")])
             fig.update_layout(height=600)
 
-            colors = ['#3B82F6', '#06B6D4', '#F43F5E', '#6366F1', '#8B5CF6', '#EC4899', '#475569']
+            colors = ['#2563EB', '#0891B2', '#D93654', '#4F46E5', '#7C3AED', '#CF357E', '#3E4A5B']
 
             fig.update_traces(marker=dict(colors=colors, line=dict(color='#141C28', width=4)), rotation=90, textfont_size=15,
                               hovertemplate="<b>%{label}</b><br>Amount: %{value:,.2f}€<extra></extra>")
