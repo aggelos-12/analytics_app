@@ -1045,12 +1045,7 @@ def render_dashboard():
 
     # Tα δεδομένα της παρακάτω εντολής είναι σε μορφή : [('.', '.'), ('.', '.'), ('.', '.')]
     gross_profit_for_each_month = database.get_gross_profits_each_month_of_a_year(current_year)
-        
-    # GROSS PROFIT IS 0 
-    if not gross_profit_for_each_month:
-        st.toast(body=" Gross profit for the current year is 0", icon="⚠️", duration="infinite")
-        
-        
+           
         
     # Για να μετατρέψω την παραπάνω λίστα σε 2 μοναδικές λίστες αρκεί
     # να πάρω το πρώτο και δεύτερο στοιχείο από το κάθε tuple και να το προσθέσω σε 
@@ -1066,12 +1061,6 @@ def render_dashboard():
     months2 = [calendar.month_abbr[int(element[0])] for element in total_costs_losses_each_month]
     cost_losses = [element[1] for element in total_costs_losses_each_month]
     cost_losses = [f"{element:.2f}" for element in cost_losses]
-
-    
-    # COSTS & LOSSES ARE 0
-    if not total_costs_losses_each_month:
-        st.toast(body=" Costs&Losses for the current year are 0", icon="⚠️", duration="infinite")
-        #st.stop()
 
 
     recent_transc, donutc = st.columns(2)
@@ -1141,7 +1130,7 @@ def render_dashboard():
     labels = [element for element in costs_for_current_month_df['CATEGORY']]
     # Ποσά
     values = [element for element in costs_for_current_month_df['AMOUNT']]
-
+    
     #  ----------    DONUT CHART EXPENSE BREAKDOWN    ----------
     with donutc:
         with st.container(border=True, height=488):
@@ -1152,25 +1141,25 @@ def render_dashboard():
                             <svg 
                                 xmlns="http://www.w3.org/2000/svg" 
                                 viewBox="0 0 100 100" 
-                                width="64" 
-                                height="64" 
+                                width="60%" 
+                                height="60%" 
                                 fill="none"
                                 style="overflow: visible;"
                             >
                                 <!-- Card Outline & Details -->
                                 <g stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="7" y="11" width="76" height="66" rx="13" />
-                                    <line x1="7" y1="28" x2="83" y2="28" />
-                                    <line x1="7" y1="41" x2="83" y2="41" />
-                                    <line x1="17" y1="53" x2="31" y2="53" />
-                                    <line x1="17" y1="63" x2="22" y2="63" />
+                                    <rect x="9" y="11" width="76" height="66" rx="13" />
+                                    <line x1="9" y1="28" x2="85" y2="28" />
+                                    <line x1="9" y1="41" x2="85" y2="41" />
+                                    <line x1="19" y1="53" x2="33" y2="53" />
+                                    <line x1="19" y1="63" x2="25" y2="63" />
                                 </g>
                                 <!-- Circular Badge Overlay -->
-                                <circle cx="73" cy="74" r="23" fill="#2C3E50" />
+                                <circle cx="75" cy="74" r="23" fill="#2C3E50" />
                                 <!-- Inner "X" Close Mark -->
                                 <g stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="64" y1="65" x2="82" y2="83" />
-                                    <line x1="82" y1="65" x2="64" y2="83" />
+                                    <line x1="66" y1="65" x2="84" y2="83" />
+                                    <line x1="84" y1="65" x2="66" y2="83" />
                                 </g>
                             </svg>
                         </div>

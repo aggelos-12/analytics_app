@@ -267,7 +267,7 @@ def merge_cost_and_losses():
 
 # Επιστρέφει τα κόστη του τωρινού μήνα, summed ανα κατηγορία
 def get_costs_for_donut_chart():
-    data = database.get_costs_for_current_month(datetime.today().month, datetime.today().year)
+    data = database.get_costs_for_current_month(datetime.today().strftime("%m"), datetime.today().year)
     data = pd.DataFrame(data, columns=['CATEGORY', 'AMOUNT'])
     return data
 
@@ -434,5 +434,5 @@ def delete_all():
 
 
 if __name__=='__main__':
-    print(get_earnings())
+    print(get_costs_for_donut_chart())
     
